@@ -1,6 +1,6 @@
 # CAMPAIGN LEDGER — Project State
 
-Updated: 2026-12-12T15:37:05Z
+Updated: 2026-12-12T16:09:39Z
 
 ## Current checkpoint
 
@@ -70,14 +70,25 @@ Updated: 2026-12-12T15:37:05Z
 
 - A/B comparisons and grounded creative recommendations are not implemented.
 - The competition output serializer, full-run evaluator, usage report, archives, and trace export remain future tasks. Do not generate or submit `output.csv` until those are implemented and reviewed.
-- Fourteen blocked cases remain pending because effective scope/ad spending caps are unavailable. Forty-four cases remain blocked with ambiguous candidate evidence; 44 remain unavailable due incomplete economics or failed candidate thresholds.
+- Task 05.2 reclassified two unavailable no-spend decisions as verified no-feasible outcomes. Remaining conservative blockers: 14 pending effective caps, 44 ambiguous candidate evidence, 42 unavailable net-value economics.
+
+## Task 05.2 — Unallocated decision recovery and audit coverage
+
+- Read organizer instructions and current project state, inspected candidate/audit implementation and source datasets, and reran all 500 cases. No Gemini calls or output.csv.
+- `ad_limits` is described by the challenge as ad-specific spend/fulfillment limits; `case_scopes` carries spend limits. The instructions do not define a missing row as unrestricted. All 14 cap-hold cases have no ad-limit record for any eligible ad/scope and no effective scope cap. No future capacity was considered. They remain conservative evidence holds.
+- Inspected every one of the 44 ambiguous cases at individual-delivery candidate level. The selected report definitions are delivery-linked, but the compiler-derived counting unit does not consistently align with the case success event/report language; some cases also have repeated cohorts without disjointness evidence. No unsafe pooling was applied and no candidate has an independently verified passing contract mapping. These remain ambiguous pending unit/cohort resolution.
+- Reviewed all 43 original net-value blockers. case_470 was recoverable from explicit terms: per-order contributions $5.85 (ad_101) and $7.10 (ad_102), explicit $0.60/order incentive, and a request formula requiring contribution minus incentive and reservation. Both approved candidates yield nonpositive projected net value, so it is verified no-spend. Remaining 42 lack complete documented economics; no value/incentive was imputed.
+- Added separate decision state `verified_no_feasible_candidate`, with independent audit PASS only where all evidenced eligible candidates were evaluated and failed feasibility. This applies to case_429 (both first-attempt secondary rates below 94%) and case_470 (positive-net gate fails). These are not evidence-deficient holds.
+- Final audit classifications: 398 funded PASS, 2 verified no-feasible PASS, 14 pending, 44 ambiguous, 42 unavailable economics; zero audit FAIL. Decision classifications: 253 allocated, 145 partial, 100 blocked, 2 verified no-feasible. All 500 budgets conserve. All funded allocations remain audited with their own evidence and constraints.
+- `internal-artifacts/allocation_safety_review.md` contains original/final treatment and a row for every one of the 102 unallocated cases, with objective, blocker, candidate count/status, constraints, alternatives, and remediation classification. Economics section separately lists recovered case_470 and the 42 missing cases.
+- Regression suite: 55 passed. No Gemini quota/API call was needed because no semantic interpretation was established that would materially and defensibly change an allocation. No output.csv or push.
 
 ## Current checkpoint fields
 
-- Last completed feature: candidate generation, deterministic allocation for all three objectives, and independent decision audit.
-- Latest feature commits: `989ac50 fix: audit measured-zero campaign constraints`; `ee24caa feat: add candidate allocation and independent audit`.
-- Latest tests: 54 passed; full 500-case run conserves every budget.
-- Current blockers: 102 requests have no viable candidate; the 14 pending cases need effective scope/ad caps, the 44 ambiguous cases need compatible candidate evidence, and 43 net-value cases need complete economic inputs. Creative/comparison analysis, serializer/evaluator, and submission artifacts remain.
+- Last completed feature: unallocated-decision recovery review and explicit no-feasible audit classification.
+- Latest feature commits: `97eb1fb docs: expand unallocated case diagnostics`; `5d51e8d feat: audit verified no-feasible decisions`; `989ac50 fix: audit measured-zero campaign constraints`.
+- Latest tests: 55 passed; full 500-case run conserves every budget.
+- Current blockers: 100 requests remain conservatively blocked: 14 pending effective caps, 44 ambiguous candidate evidence cases, and 42 net-value cases missing economics. Two other requests have verified no-feasible-candidate decisions. Creative/comparison analysis, serializer/evaluator, and submission artifacts remain.
 - Gemini API usage: none.
 - Submission requirements remaining: creative/comparison analysis, output serializer, full-run evaluation/reports, trace export, archives, and final user review.
 

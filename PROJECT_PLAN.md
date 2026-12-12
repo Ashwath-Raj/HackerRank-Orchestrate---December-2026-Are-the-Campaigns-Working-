@@ -65,7 +65,7 @@ Gemini is optional. Before any API call, verify the active project/model quota, 
 
 Use only `main`; preserve organizer history; `upstream` is organizer and `origin` is the verified-empty personal repository. Do not push until local history, status, remotes, and remote refs are verified, and never force-push. Use explicit paths and conventional commits. Keep submission artifacts, `.env`, environments, caches, and generated archives untracked.
 
-Current milestone: Task 05.1 allocation safety review complete; next planned task is the Creative and Experimentation Engine. Candidate-level pending, ambiguous, failed, and unavailable evidence remains nonpassing.
+Current milestone: Task 05.2 unallocated-decision recovery and audit coverage complete; next planned task is the Creative and Experimentation Engine. Verified no-feasible-candidate outcomes are distinct from evidence holds.
 
 
 ## Contract precedence and extraction
@@ -107,3 +107,15 @@ Current milestone: Task 05.1 allocation safety review complete; next planned tas
 - The 14 pending decisions are blocked for missing effective scope/ad caps. The 44 ambiguous decisions are blocked for candidate evidence issues, primarily outcome-unit incompatibility. The 44 unavailable decisions comprise 43 net-value requests with incomplete economics and case_429 with no candidate meeting its secondary floor. Full per-case review: `internal-artifacts/allocation_safety_review.md`.
 - Among 102 blocked cases, none has a feasible valid/allocation-time alternative. case_382 is the single recovered case through evidence mapping for its explicit zero-misroute rule. No previously funded allocation was rejected. Pending alternatives do not downgrade a separate selected, passing candidate.
 - Regression suite: 54 tests passed. `code/safety_review_main.py`, `code/candidate_main.py`, compilation, and `git diff --check` passed. No Gemini calls and no `output.csv` generation.
+
+## Unallocated recovery and audit coverage (Task 05.2)
+
+- Re-ran all 500 requests and generated `internal-artifacts/allocation_safety_review.md`, including per-case diagnostics for all 102 unallocated requests, candidate statuses, constraint results, alternatives, and treatment.
+- The 14 spending-cap cases have no ad-limit records for their eligible ad/scope pairs and no effective scope cap. Challenge instructions describe `ad_limits` as ad-specific spend/fulfillment limits and scopes as carrying eligibility/spend limits; they do not state that an absent row means unlimited. All 14 remain conservative holds; no future capacity was used.
+- All 44 ambiguous cases remain held. Candidate-level records are individual delivery-specific and are not pooled; the current ambiguity is a contract/report counting-unit mismatch, with some additional repeated-cohort overlap. Source definitions require semantic/unit reconciliation before any can safely fund. No candidate alternative has a verified pass under the current contract mapping.
+- Of the 43 original net-value blockers, case_470 has complete explicit source economics: $5.85 and $7.10 per qualifying order for ad_101/ad_102, $0.60 per-order incentive, and an explicit whole-order/request calculation. Both candidate projections fail the positive-net-value gate, so it is now a verified no-spend decision. The other 42 remain missing one or more required economic inputs; request values without declared units and absent incentives remain unknown.
+- case_429 is also a verified no-feasible-candidate decision: both eligible ads fail the explicit >=94% first-attempt floor. It has no allocation; budget remains unallocated.
+- Added `DecisionStatus.VERIFIED_NO_FEASIBLE` and independent PASS for a complete evidenced candidate set that fails feasibility gates. This applies only to case_429 and case_470. Evidence-deficient cases remain pending, ambiguous, or unavailable; status totals are not padded.
+- Final totals: 500 requests; 398 funded decisions audit PASS; 2 verified no-feasible decisions audit PASS; 14 pending holds; 44 ambiguous; 42 unavailable for missing net-value economics. Decision statuses: 253 allocated, 145 partial, 100 blocked, 2 verified no-feasible. Every budget conserves; all funded allocations remain individually audited.
+- No Gemini request was made. No semantic interpretation was sufficiently evidenced to change a candidate decision; active quota was therefore not queried. No `output.csv` or push.
+- Regression suite: 55 tests passed. See Task 05.2 commit for code and docs updates.
