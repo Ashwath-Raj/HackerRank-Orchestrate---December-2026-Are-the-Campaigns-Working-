@@ -67,7 +67,7 @@ Updated: 2026-12-12T15:18:45Z
 ## Current checkpoint fields
 
 - Last completed feature: candidate generation, deterministic allocation for all three objectives, and independent decision audit.
-- Latest feature commits: task 05 changes are being prepared on `main`; prior feature commits include `5624579`, `c0feb0e`, and `dc16ee5`.
+- Latest feature commit: `ee24caa feat: add candidate allocation and independent audit`; prior feature commits include `5624579`, `c0feb0e`, and `dc16ee5`.
 - Latest tests: 50 passed; full 500-case run conserves every budget.
 - Current blockers: 103 requests have no viable candidate; 10 funded plans are not fully verified due missing selected secondary evidence. Creative/comparison analysis, serializer/evaluator, and submission artifacts remain.
 - Gemini API usage: none.
