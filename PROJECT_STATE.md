@@ -1,6 +1,6 @@
 # CAMPAIGN LEDGER — Project State
 
-Updated: 2026-12-12T16:12:57Z
+Updated: 2026-12-12T16:14:28Z
 
 ## Current checkpoint
 
@@ -81,12 +81,12 @@ Updated: 2026-12-12T16:12:57Z
 - Added separate decision state `verified_no_feasible_candidate`, with independent audit PASS only where all evidenced eligible candidates were evaluated and failed feasibility. This applies to case_429 (both first-attempt secondary rates below 94%) and case_470 (positive-net gate fails). These are not evidence-deficient holds.
 - Final audit classifications: 398 funded PASS, 2 verified no-feasible PASS, 14 pending, 44 ambiguous, 42 unavailable economics; zero audit FAIL. Decision classifications: 253 allocated, 145 partial, 100 blocked, 2 verified no-feasible. All 500 budgets conserve. All funded allocations remain audited with their own evidence and constraints.
 - `internal-artifacts/allocation_safety_review.md` contains original/final treatment and a row for every one of the 102 unallocated cases, with objective, blocker, candidate count/status, constraints, alternatives, and remediation classification. Economics section separately lists recovered case_470 and the 42 missing cases.
-- Regression suite: 55 passed. The 44-case queue estimates 18,587 tokens for bounded triage; quota remains unqueried because no calls were made and must be checked before a future request. No output.csv or push.
+- Regression suite: 55 passed. The 44-case queue estimates 17,156 tokens for bounded triage and includes delivery-level cutoff-resolved definitions; quota remains unqueried because no calls were made and must be checked before a future request. No output.csv or push.
 
 ## Current checkpoint fields
 
 - Last completed feature: unallocated-decision recovery review and explicit no-feasible audit classification.
-- Latest feature commits: `3d9c5c9 docs: prepare bounded semantic review queue`; `f7d77a7 docs: record unallocated recovery review`; `5d51e8d feat: audit verified no-feasible decisions`.
+- Latest feature commits: `7ccf527 docs: show delivery-level ambiguous evidence`; `ffd295f docs: record semantic review estimate`; `3d9c5c9 docs: prepare bounded semantic review queue`.
 - Latest tests: 55 passed; full 500-case run conserves every budget.
 - Current blockers: 100 requests remain conservatively blocked: 14 pending effective caps, 44 ambiguous candidate evidence cases, and 42 net-value cases missing economics. Two other requests have verified no-feasible-candidate decisions. Creative/comparison analysis, serializer/evaluator, and submission artifacts remain.
 - Gemini API usage: none.
