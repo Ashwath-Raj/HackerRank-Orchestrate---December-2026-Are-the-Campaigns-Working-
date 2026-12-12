@@ -11,6 +11,7 @@ from campaign_ledger.contract_compiler import compile_dataset
 from campaign_ledger.candidate_engine import generate_candidates, optimize_dataset
 from campaign_ledger.metrics import assess_dataset
 from campaign_ledger.temporal import resolve_outcome_report, resolve_secondary_report
+from campaign_ledger.creative_recommendations import build_creative_recommendations, extract_creative_change
 
 
 def jpeg_dimensions(path: Path) -> tuple[int, int] | None:
@@ -69,6 +70,7 @@ VISUAL = {
  'flipkart':'Pet/home accessory product image.',
  'draftkings':'Sports/mobile game interface imagery.',
  'new-balance':'Footwear product/store imagery.',
+    'anker-soundcore': 'Open-ear Soundcore earbuds shown worn on an ear and held close to camera; lifestyle/product demonstration.',
 }
 
 def main():
@@ -226,6 +228,9 @@ def main():
   for om in re.finditer(r'(accelerated) costs?\s+\$\s*(\d+(?:\.\d{1,2})?)\s+total,\s*needs\s+(\d+) per arm,\s*can deliver\s+(\d+) per arm per day,\s*and has\s+(\d+) approved unique users per arm in total',pricing_text,re.I):
    name,cost,need,rate,avail=om.groups(); days=math.ceil(int(need)/int(rate)); result=(start_date+timedelta(days=days+(report_days or 0))) if start_date and report_days is not None else None
    quote_options.append(dict(option=name.casefold(),cost_usd=cost,required_users_per_arm=int(need),available_users_per_arm=int(avail),sample_feasible=int(avail)>=int(need),delivery_days=days,reporting_days=report_days,estimated_result_date=result.isoformat() if result else None,deadline_feasible=(result<=test_deadline if result and test_deadline else None)))
+  # Re-parse the request for a concrete treatment. Broad legacy regexes can
+  # mistake flight/scheduling phrases for the creative variable.
+  change = extract_creative_change(r.question)
   if explicit_future and change:
    decision=decisions.get(r.case_id)
    remaining=decision.unallocated_budget_usd if decision else None
@@ -247,7 +252,15 @@ def main():
    ex['rationale'] += f' Feasibility: {feasibility_status}.'
   decision=decisions[r.case_id]; assessment=assessments[r.case_id]
   coverage.append(dict(case_id=r.case_id,campaign_id=r.campaign_id,objective=r.objective,success_event=r.success_event,secondary_constraint={'metric':r.secondary_metric,'operator':r.secondary_operator,'threshold_pct':str(r.secondary_limit_pct)},contract_status=contract.status.value,primary_metric_readiness=assessment.primary.readiness.value,primary_metric_status=assessment.primary.status.value,secondary_metric_status=assessment.secondary.status.value,allocation_decision_status=decision.status.value,allocation_audit_status=decision.audit.status.value,allocated_budget_usd=str(decision.allocated_budget_usd),unallocated_budget_usd=str(decision.unallocated_budget_usd),selected_candidate_refs=[{'candidate_id':c.candidate_id,'ad_id':c.ad_id,'scope_id':c.scope_id,'primary_status':c.primary_result.status.value if c.primary_result else None,'secondary_status':c.secondary_result.status.value if c.secondary_result else None,'evidence_references':list(c.evidence_references)} for c in candidates_by_case[r.case_id] if any(i.candidate_id==c.candidate_id for i in decision.items)],creative_recommendation_required=asks_creative,new_creative_proposal_required=bool(re.search(r'new creative|create an ad|produce|new asset',q)),completed_comparison_required=asks_completed,future_test_requested=asks_future,explicit_future_test_proposal=explicit_future,contract_test_cost_mentions=[{'amount_usd':str(x.amount_usd),'source_ref':x.evidence.source_ref} for x in contract.tests.test_costs],contract_test_timing=[{'amount':x.amount,'unit':x.unit.value,'purpose':x.purpose.value,'source_ref':x.evidence.source_ref} for x in contract.tests.timing_windows],applicability_source='request question plus compiled contract requirements',campaign_ads=len(ads_case),media_paths=len(paths),ads_missing_media=[str(x['ad_id']) for x in missing],comparison_ids=sorted(set(comps_by_campaign.get(r.campaign_id,[]))),valid_creative_evidence=bool(paths),further_visual_inspection_needed=False if paths else True,meaningful_recommendation_status='future test specified from request' if explicit_future and change else ('no performance recommendation without case-specific audited outcome support' if asks_creative else 'not required'),testing_feasibility=next((e['feasibility_status'] for e in experiments if e['case_id']==r.case_id),'unresolved or no future test requested'),language_checks='performed only when an explicit audience language is available'))
- # JSONL outputs
+ # Emit recommendations only when an explicit request and verified asset support them.
+ recommendations=build_creative_recommendations(d.requests,d.briefs,ads,observations,experiments)
+ recommendations_by_case=defaultdict(list)
+ for recommendation in recommendations: recommendations_by_case[recommendation["case_id"]].append(recommendation)
+ for item in coverage:
+  if recommendations_by_case.get(item["case_id"]):
+   item["meaningful_recommendation_status"]="source-linked recommendation emitted"
+  elif item["creative_recommendation_required"]:
+   item["meaningful_recommendation_status"]="no recommendation: request/asset evidence did not support a specific action"
  for filename, records in [('creative_observations.jsonl',observations),('creative_inventory.jsonl',inventory),('experiment_integrity.jsonl',abfind),('creative_coverage.jsonl',coverage),('experiment_proposals.jsonl',experiments),('creative_recommendations.jsonl',recommendations)]:
   with (a.out/filename).open('w',encoding='utf-8') as f:
    for r in records: f.write(json.dumps(r,ensure_ascii=False,default=str)+'\n')
