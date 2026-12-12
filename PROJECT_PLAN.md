@@ -6,7 +6,8 @@ Build a reproducible campaign allocation agent and evaluator for the official De
 
 ## Validated repository baseline
 
-- Organizer checkout: this repository, on `main`; organizer history starts at `44cc3a7` (current checked-out commit at bootstrap).
+- Canonical checkout: this repository, on `main`; latest official `upstream/main` is `44cc3a7` (`chore: update dataset`). The official live `main` was fetched and matches this commit.
+- Reference-only Checkout B has the same 131-file dataset inventory and SHA-256 hashes as the canonical checkout. It remains untouched.
 - `code/main.py`, `code/evaluation/main.py`, `code/evaluation/evaluation.md`, and `code/evaluation/usage_report.md` are present but empty starter files.
 - Python 3 is available. No dependency manifest or tests are supplied in `code/` at bootstrap.
 - Inputs: 500 scored rows (`case_id` unique), 37 sample requests and worked output rows, 30 campaign briefs, 88 media files, and the blank dataset output template.
@@ -20,7 +21,8 @@ Build a reproducible campaign allocation agent and evaluator for the official De
 | --- | --- | --- |
 | Preserve organizer data and follow current requirements | Root instructions, `dataset/` inputs, official-source review | Clean diff against organizer inputs; recheck live instructions before packaging |
 | One deterministic plan per scored request | `code/main.py` orchestration and output serializer | 500 rows; exact `case_id` coverage; repeatable run comparison |
-| Read request and campaign contract | Request loader and campaign brief/contract parser | Input validation; representative requests; provenance recorded |
+| Read request and campaign contract | `code/campaign_ledger/domain.py` typed request/brief/dataset models; `ingestion.py` request and brief readers | `code/tests/test_ingestion.py`; duplicate/header/date/numeric and campaign-reference checks |
+| Load all evidence sources without mutation | Read-only SQLite loader for all eight databases and relationship validation | `python3 code/main.py`; record counts and foreign-reference checks; SQLite is opened with `mode=ro` |
 | Resolve evidence as of request cutoff | Temporal evidence resolver for outcomes, secondary metrics, caps, and tests | Tests for report publication/settlement, definitions, replacements, and effective dates |
 | Enforce eligibility, budgets, limits, and allocation rules | Constraint engine and allocation optimizer | Auditor recomputation; regression tests for operators, capacities, deadlines, and indivisible blocks |
 | Ground comparisons and creative advice | Comparison analysis and creative evidence modules | Verify arm/delivery joins, held-fixed/varied fields, media references, and exact timestamps/copy details |
@@ -34,8 +36,8 @@ Build a reproducible campaign allocation agent and evaluator for the official De
 
 ## Stages and exit conditions
 
-1. **Bootstrap and reconnaissance.** Read official instructions, verify Git/data/runtime, preserve root instructions, maintain state/log, and map requirements. Exit: safe `main` setup and committed bootstrap.
-2. **Domain and ingestion.** Define typed requests/evidence and load all CSV, briefs, SQLite tables, and media metadata. Exit: all inputs validate without mutation.
+1. **Bootstrap and reconnaissance.** Read official instructions, verify Git/data/runtime, preserve root instructions, maintain state/log, and map requirements. Exit: safe `main` setup and committed bootstrap. **Complete:** canonical checkout and official dataset parity verified; two bootstrap commits preserved.
+2. **Domain and ingestion.** Define typed requests/evidence and load all CSV, briefs, SQLite tables, and media metadata. Exit: all inputs validate without mutation. **In progress:** typed requests/briefs, read-only loading of all eight SQLite tables, relationship checks, and media path checks are implemented; richer typed models for evidence rows remain.
 3. **Temporal evidence.** Apply `as_of`, report authority/settlement rules, and effective dates. Exit: cutoff/version/capacity regressions pass.
 4. **Contract and metrics.** Extract objective, success event, counting unit, secondary operator/limit, natural-language gates, and financial rules with provenance. Exit: each request has a typed contract or explicit unresolved status; metric calculations covered.
 5. **Constraints and allocation.** Build eligible candidates, enforce budget/capacity/deadline and indivisibility, optimize the requested objective, and keep unsupported spend unallocated. Exit: representative plans pass an independent auditor.
@@ -46,7 +48,7 @@ Build a reproducible campaign allocation agent and evaluator for the official De
 
 ## Resource policy
 
-The initial user directive provides two work windows (Day 1 06:00–13:00 IST and Day 2 10:00–18:00 IST) and a conservative Gemini free-tier policy. The official HackerRank page currently lists the challenge closing at **December 13, 2026, 12:30 UTC (18:00 IST)** and the AI interview closing at **December 13, 2026, 13:30 UTC (19:00 IST)**. Those competition deadlines take precedence over internal suggested work windows; recheck the official page if the schedule changes. Keep the plan lean and preserve a runnable checkpoint.
+The initial user directive provides two work windows (Day 1 18:00–01:00 IST and Day 2 10:00–18:00 IST) and a conservative Gemini free-tier policy. The official source in the checked out organizer repository lists the challenge closing at **December 13, 2026, 12:30 UTC (18:00 IST)** and the AI interview closing at **December 13, 2026, 13:30 UTC (19:00 IST)**; confirm the live challenge page's upload slots and deadline before packaging. Keep the plan lean and preserve a runnable checkpoint.
 
 Gemini is optional. Before any API call, verify the active project/model quota, use configurable conservative limits and caching, make sequential bounded calls, and keep deterministic execution available without API access. Do not use an LLM to choose report versions, allocate budget, or perform verifiable arithmetic.
 

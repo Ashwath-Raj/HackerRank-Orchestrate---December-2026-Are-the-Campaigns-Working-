@@ -1,19 +1,20 @@
 # CAMPAIGN LEDGER — Project State
 
-Updated: 2026-12-12T13:24:57Z
+Updated: 2026-12-12T13:39:59Z
 
 ## Current checkpoint
 
-- Stage: 0 — reconnaissance and project bootstrap complete.
+- Stage: 1 — typed request/brief loading, read-only SQLite ingestion, media path validation, and source relationship checks implemented.
 - Working directory: the verified competition checkout at `/home/ashwathraj/Acadimics/3.Semister3/Hackthons/NO Certificate/Decmeber orchestator/hackerrank-orchestrate-december26`.
 - Branch: `main`.
-- Baseline commit: `44cc3a7 chore: update dataset`.
+- Latest official baseline: `44cc3a7 chore: update dataset`; live `upstream/main` matches.
 - Bootstrap commit: `6fe8109 docs: establish campaign ledger project foundation`.
 - Remote setup: `upstream` is the organizer repository; `origin` is the personal repository. The personal repository contents endpoint reported that it is empty. Remote write permission has not been tested; no push has occurred.
 - Branch remains `main`; the bootstrap commit preserves the organizer commit history.
 
 ## Reconnaissance findings
 
+- Checkout A is the canonical working directory. Checkout B's dataset inventory and all 131 SHA-256 hashes match; Checkout B was not modified.
 - Organizer requirements and output contract are documented in `README.md`, `AGENTS.md`, `problem_statement.md`, `SUBMISSION.md`, `agent_trace_instructions.md`, and `dataset/output_json.md`.
 - Starter agent and evaluator files are empty. No source implementation or tests exist yet.
 - Data inventory and requirement mapping are in `PROJECT_PLAN.md`.
@@ -29,11 +30,22 @@ Updated: 2026-12-12T13:24:57Z
 - CSV/schema check passed: the blank output template has the exact required header; all 37 sample rows parse and their five JSON-array fields are arrays of objects; the scored request file has 500 unique case IDs.
 - SQLite `PRAGMA quick_check` passed for all eight supplied databases.
 - `git diff --check` and the log format/placeholders check passed. No implementation tests are available because the starter is empty.
-- No application tests are available at bootstrap.
+- `PYTHONPATH=code python3 -m unittest discover -s code/tests -v`: 6 ingestion tests passed.
+- `python3 code/main.py`: loaded 500 scored requests, 37 samples, 30 briefs, and all eight SQLite tables; all checked relationships are valid.
+- `python3 -m compileall -q code` and `git diff --check` passed.
 
-## Next accepted task
+## Next exact task
 
-Begin Stage 1 as a bounded data-ingestion task: inspect actual input columns/table records and define typed domain models plus validation without changing the supplied data. Keep implementation in the competition checkout and commit that feature separately.
+Complete Stage 1 by adding creative-media path checks and tests for malformed headers/dates and unknown relationships, then proceed to temporal evidence resolution. Keep all implementation in this checkout and commit each coherent feature separately.
+
+## Current checkpoint fields
+
+- Last completed feature: typed request/brief models; read-only CSV, Markdown brief, and SQLite loading; identifier, relationship, and creative media path validation.
+- Latest commit: `f35b4e2` (current ingestion work is uncommitted).
+- Latest tests: 6 unit tests passed; dataset validation reports all sources, relationships, and media paths valid.
+- Current blocker: none; temporal report authority rules remain unimplemented.
+- Gemini API usage: none.
+- Submission requirements remaining: implementation, full-run evaluation/reports, trace export, archives, and final user review.
 
 ## Open issues
 
