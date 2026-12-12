@@ -4,11 +4,11 @@ Updated: 2026-12-12T14:01:58Z
 
 ## Current checkpoint
 
-- Stage: 3 — typed evidence ingestion and deterministic temporal resolution complete.
+- Stage: 4 — Campaign Contract Compiler complete; objective metrics and constraint engine next.
 - Working directory: the verified competition checkout at `/home/ashwathraj/Acadimics/3.Semister3/Hackthons/NO Certificate/Decmeber orchestator/hackerrank-orchestrate-december26`.
 - Branch: `main`.
 - Latest official baseline: `44cc3a7 chore: update dataset`; live `upstream/main` matches.
-- Latest feature commit: `7b66889 feat: implement temporal evidence resolution`.
+- Latest feature commit: `32e04be test: validate campaign contract coverage`; Task 03 feature commits: `c04af84` (schema), `148b922` (deterministic compiler), and `32e04be` (Gemini seam, coverage tests, and checkpoint).
 - Bootstrap commit: `6fe8109 docs: establish campaign ledger project foundation`.
 - Remote setup: `upstream` is the organizer repository; `origin` is the personal repository. The personal repository contents endpoint reported that it is empty. Remote write permission has not been tested; no push has occurred.
 - Branch remains `main`; the bootstrap commit preserves the organizer commit history.
@@ -17,7 +17,7 @@ Updated: 2026-12-12T14:01:58Z
 
 - Checkout A is the canonical working directory. Checkout B's dataset inventory and all 131 SHA-256 hashes match; Checkout B was not modified.
 - Organizer requirements and output contract are documented in `README.md`, `AGENTS.md`, `problem_statement.md`, `SUBMISSION.md`, `agent_trace_instructions.md`, and `dataset/output_json.md`.
-- The evaluator and campaign decision generation remain unimplemented; the code currently covers typed ingestion and temporal evidence resolution.
+- The evaluator and campaign decision generation remain unimplemented; the code now covers typed ingestion, temporal evidence resolution, and contract compilation.
 - Six evidence models preserve immutable source-row provenance and validated typed fields. Temporal resolvers apply publication/delivery cutoffs, settlement state, report authority/supersession, and effective capacity dates.
 - Data inventory and requirement mapping are in `PROJECT_PLAN.md`.
 - Scored output requires 500 rows and the exact eight-column CSV contract. Output artifacts must be generated, not hand-patched.
@@ -39,7 +39,7 @@ Updated: 2026-12-12T14:01:58Z
 
 ## Next exact task
 
-Next exact task: implement the Campaign Contract Compiler. Parse request and brief objectives, events, counting units, metric operators/thresholds, economic terms, natural-language gates, timing, and source-text provenance into typed contracts. Do not start optimization or CSV generation until the contract and later metric/constraint stages are ready.
+Implement objective metric definitions and the deterministic constraint engine using the completed campaign decision contracts. Do not implement the optimizer or generate the final CSV until that stage is complete.
 
 ## Current checkpoint fields
 

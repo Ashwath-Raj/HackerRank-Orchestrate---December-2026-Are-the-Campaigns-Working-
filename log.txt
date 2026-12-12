@@ -1,0 +1,254 @@
+## 2026-12-12T13:16:31Z SESSION START
+
+tool=Codex desktop
+model=GPT-6 (Codex runtime)
+Repo Root: /home/ashwathraj/Documents/Codex/2026-12-12/files-pasted-by-the-user-codex (initial runtime cwd; competition checkout not present in that workspace view)
+Branch: unavailable (initial runtime cwd was not the Git checkout)
+Worktree: unavailable at initial start
+Parent Agent: none
+
+## 2026-12-12T13:16:31Z Competition reconnaissance and bootstrap request
+
+User Prompt:
+Summary: User supplied the full CAMPAIGN LEDGER master directive and asked for official competition reconnaissance, safe Git setup, persistent instructions/state/log, a requirement matrix, baseline checks, and a bootstrap commit. No secrets were included in this summary.
+
+Agent Response Summary:
+The initial runtime cwd was a generated pasted-files workspace, not the competition checkout. The official organizer files were inspected through the live repository. A separate organizer clone was created under `Documents/Codex` after confirming no checkout was visible there; the local starter and dataset were inspected, the personal GitHub repository contents endpoint reported an empty repository, and the empty starter modules passed `py_compile`. No bootstrap documentation or commit was produced in the intended checkout during that turn.
+
+Actions:
+- Read the pasted master directive.
+- Inspected the initial cwd and found no usable repository there.
+- Read official competition `README.md`, `AGENTS.md`, `problem_statement.md`, `SUBMISSION.md`, `agent_trace_instructions.md`, and `dataset/output_json.md` through the GitHub connector.
+- Cloned the organizer repository to `/home/ashwathraj/Documents/Codex/hackerrank-orchestrate-december26`; later continuation identified this as a separate, unintended checkout, which remains untouched.
+- Inspected starter/evaluator files and dataset structure in that clone; programmatic inventory found 500 requests, 30 briefs, 88 media files, and the SQLite table counts captured in `PROJECT_PLAN.md`.
+- Confirmed personal repository contents endpoint returned that the repository is empty. Did not test write permission or push.
+- Ran `python3 -m py_compile` on the empty starter modules in the separate clone; it succeeded but establishes no functional behavior.
+- Direct challenge-page open was inaccessible in the web tool; no deadline was confirmed during that turn.
+
+Context:
+tool=Codex desktop
+model=GPT-6 (Codex runtime)
+Initial cwd was not the submission checkout; intended checkout path was not yet known. Bootstrap files, remote configuration, and commits were not made in the intended checkout during this turn.
+
+## 2026-12-12T13:19:52Z Resume and complete bootstrap
+
+User Prompt:
+Summary: User instructed continuation from existing state, named the intended competition checkout, required state inspection before edits, and directed completion of the original bootstrap without recloning, branching, or pushing.
+
+Agent Response Summary:
+Verified the named checkout is accessible on `main` at `44cc3a7`, with organizer `origin` and only a pre-existing untracked `.gitignore` containing `.env`. The working tree had no tracked changes. Read the organizer requirements and referenced output schema in this checkout, confirmed starter/evaluator files are empty, rechecked the dataset inventory, and verified current official event/interview deadlines from HackerRank's published event and help pages. Renamed organizer remote to `upstream`, configured personal repo as `origin`, and began creating persistent bootstrap docs while preserving organizer instructions. No push performed.
+
+Actions:
+- Ran `pwd`, `git rev-parse --show-toplevel`, branch, remotes, status, and recent-log checks in the initial cwd; it is a generated workspace, not a Git checkout.
+- Ran the same Git state checks in the user-named path; it is the actual organizer checkout on `main`, commit `44cc3a7`, clean except for an untracked `.gitignore`.
+- Inspected the existing `.gitignore` without displaying `.env`; preserved the `.env` exclusion and expanded safe ignores.
+- Read root `AGENTS.md`, `README.md`, `problem_statement.md`, `SUBMISSION.md`, `agent_trace_instructions.md`, and `dataset/output_json.md`; confirmed starter and evaluation files are empty.
+- Reconfirmed dataset counts programmatically and discovered no tests or dependencies at bootstrap.
+- Queried the personal repository contents; GitHub reported it is empty. Write permission remains unverified; no push.
+- Verified official schedule: challenge ends Dec 13, 2026 12:30 UTC (18:00 IST); AI interview closes 13:30 UTC (19:00 IST).
+- Renamed organizer remote to `upstream`; added personal project URL as `origin`. Branch remains `main` tracking `upstream/main`.
+- Direct HackerRank contest challenge page remained inaccessible to browser search/open; official HackerRank event page and help article were accessible and agree on the challenge window.
+
+Context:
+tool=Codex desktop
+model=GPT-6 (Codex runtime)
+Repo Root: /home/ashwathraj/Acadimics/3.Semister3/Hackthons/NO Certificate/Decmeber orchestator/hackerrank-orchestrate-december26
+Branch: main; Worktree: main; Parent Agent: none
+Bootstrap files are being added. Remaining: review full diff, validate log format, run baseline checks, commit, verify clean status and commit.
+
+## 2026-12-12T13:25:34Z Bootstrap completion addendum
+
+User Prompt:
+Summary: Completion record for the continuation task; no new user prompt was introduced after the continuation directive.
+
+Agent Response Summary:
+Completed stage 0 in the user-named checkout. Added persistent participant instructions, a code-level guide, a canonical plan with a requirement matrix, current project state, and an append-only log. Preserved organizer instructions and ignored required local/submission artifacts. Validated baseline inputs/databases and committed the bootstrap on `main`. No application implementation or push was performed.
+
+Actions:
+- Baseline validation passed: both empty Python starters compile in memory; 500 scored request rows have 500 unique case IDs; the blank CSV template header is exact; 37 sample output rows have valid arrays of objects in all five `_json` cells; all eight SQLite databases pass `PRAGMA quick_check`.
+- Checked `git diff --check`, `.gitignore` behavior for `.env`, `.venv`, output/archive/log paths, the log structure, and credential-like patterns in changed documentation. No credential strings were found in those documents; `.env` contents were not read.
+- Reviewed the staged diff and committed bootstrap as `6fe8109 docs: establish campaign ledger project foundation`.
+- Updated and committed the state checkpoint as `f35b4e2 docs: record bootstrap verification checkpoint`.
+- Final state: `main` is two commits ahead of `upstream/main`; working tree is clean. `origin` has no refs and no push was attempted.
+- Official schedule verified from HackerRank event/help pages: challenge closes 2026-12-13 12:30 UTC (18:00 IST); interview closes 13:30 UTC (19:00 IST). Direct contest challenge page was not accessible in the browser tool, so its specific upload slots still need verification before packaging.
+
+Context:
+tool=Codex desktop
+model=GPT-6 (Codex runtime)
+Repo Root: /home/ashwathraj/Acadimics/3.Semister3/Hackthons/NO Certificate/Decmeber orchestator/hackerrank-orchestrate-december26
+Branch: main; Worktree: main; Parent Agent: none
+Next stage: Stage 1 data ingestion and typed models, as a separate bounded implementation task.
+
+## [2026-12-12T13:38:41Z] SESSION START (recorded retrospectively; exact runtime start was unavailable)
+
+tool=Codex desktop
+model=GPT-6 (Codex runtime)
+Repo Root: /home/ashwathraj/Acadimics/3.Semister3/Hackthons/NO Certificate/Decmeber orchestator/hackerrank-orchestrate-december26
+Branch: main
+Worktree: main
+Parent Agent: none
+
+## [2026-12-12T13:38:41Z] Verify canonical checkout and implement ingestion foundation
+
+User Prompt:
+Summary (attachment): User supplied the CAMPAIGN LEDGER master engineering directive. The requested first task was to verify the canonical Checkout A, compare Checkout B and official upstream/dataset state, read the official and persistent project instructions, maintain project plan/state/log, report a requirement matrix, then resume Stage 1 with read-only typed data ingestion. The directive prohibits changing Checkout B, pushing, branch/worktree creation, Gemini calls before foundations, and fabricated results.
+
+Agent Response Summary:
+Verified Checkout A is the active canonical repository on `main`; it is clean at the start and remains two commits ahead of organizer main. Checkout B's complete dataset inventory and SHA-256 hashes match Checkout A (131 files). Live `upstream/main` is `44cc3a7`, matching the checked-out organizer baseline; no merge is needed. Implemented typed request and brief models, CSV/Markdown/SQLite read-only ingestion, identifier/reference validation, and a dataset validation CLI. Validation found and correctly permits unlinked template scopes with `case_id = NULL`.
+
+Actions:
+- Verified `pwd`, real path, Git root, branch, status, remotes, and recent history in Checkout A. `main` tracks `upstream/main` with two bootstrap commits ahead; no working-tree changes were present at the start.
+- Inspected Checkout B read-only. It is `main` at `44cc3a7` with pre-existing untracked Python caches; it was not modified.
+- Compared dataset file inventory and SHA-256 hashes: 131 common files, no missing or differing files.
+- Checked live official refs and fetched `upstream/main`; the current official commit is `44cc3a7`, matching Checkout B and the baseline.
+- Read root and code instructions, project plan/state/log, README, problem statement, submission and trace instructions, output JSON guide; inspected CSV headers, SQLite table schemas/sample rows, brief format, starter/evaluator files, and media inventory.
+- Added `code/campaign_ledger/domain.py`, `ingestion.py`, `code/main.py`, and `code/tests/test_ingestion.py`; updated `PROJECT_PLAN.md`, `PROJECT_STATE.md`, and appended this entry to `log.txt`.
+- `PYTHONPATH=code python3 -m unittest discover -s code/tests -v`: 3 tests passed.
+- `python3 code/main.py`: 500 scored requests, 37 sample requests, 30 briefs, and all eight SQLite table counts loaded; relationships validated.
+- `python3 -m compileall -q code` and `git diff --check` passed. Supplied dataset files were not changed. Gemini usage: none.
+
+Context:
+tool=Codex desktop
+model=GPT-6 (Codex runtime)
+Repo Root: /home/ashwathraj/Acadimics/3.Semister3/Hackthons/NO Certificate/Decmeber orchestator/hackerrank-orchestrate-december26
+Branch: main; Worktree: main; Parent Agent: none
+Current task: Stage 1 data-ingestion foundation. Remaining ingestion detail: check that catalog media paths resolve and expand malformed-schema/reference regression coverage. Next exact task: finish those checks, then start Stage 2 temporal evidence resolution. Changes are not yet committed; no push occurred.
+
+### [2026-12-12T13:39:59Z] Stage 1 validation addendum
+
+Actions:
+- Added creative media reference validation, including newline-separated carousel paths, traversal rejection, and existence checks; the 8 intentionally blank paths are allowed.
+- Tightened request date fields to typed `date` values.
+- Added malformed-header and invalid-date regression tests. Full ingestion suite now passes 5 tests.
+- Re-ran `python3 code/main.py`: all 500 scored requests, 37 samples, 30 briefs, eight databases, relationships, and catalog media references validate.
+- Updated `PROJECT_STATE.md`; no source dataset was modified. Gemini usage remains none.
+
+Context:
+tool=Codex desktop
+model=GPT-6 (Codex runtime)
+Repo Root: /home/ashwathraj/Acadimics/3.Semister3/Hackthons/NO Certificate/Decmeber orchestator/hackerrank-orchestrate-december26
+Branch: main; Worktree: main; Parent Agent: none. Changes are pending review and commit; next feature is temporal evidence resolution.
+
+### [2026-12-12T13:41:09Z] Ingestion integrity coverage addendum
+
+Actions:
+- Added a regression check proving an unknown delivery-to-scope reference fails closed. The Stage 1 test count is now 6 (the earlier addendum's count of 5 described the preceding run).
+- Updated `PROJECT_PLAN.md` and `PROJECT_STATE.md` to distinguish implemented media/relationship validation from richer typed evidence row models that remain.
+
+Context:
+tool=Codex desktop
+model=GPT-6 (Codex runtime)
+Repo Root: /home/ashwathraj/Acadimics/3.Semister3/Hackthons/NO Certificate/Decmeber orchestator/hackerrank-orchestrate-december26
+Branch: main; Worktree: main; Parent Agent: none. Stage 1 ingestion feature is ready for final checks and commit; no push occurred.
+
+### [2026-12-12T13:41:39Z] Ingestion feature commit checkpoint
+
+Actions:
+- Committed the verified Stage 1 ingestion foundation on `main`: `0c28aad feat: add read-only campaign data ingestion`.
+- Post-commit Git status is clean; `main` is three commits ahead of `upstream/main`. No push occurred.
+- Updated the persistent state with the commit and the next exact task: introduce typed source evidence row models, then implement temporal resolution.
+
+Context:
+tool=Codex desktop
+model=GPT-6 (Codex runtime)
+Repo Root: /home/ashwathraj/Acadimics/3.Semister3/Hackthons/NO Certificate/Decmeber orchestator/hackerrank-orchestrate-december26
+Branch: main; Worktree: main; Parent Agent: none. Gemini API usage: none.
+
+### [2026-12-12T13:43:15Z] Final checkpoint note
+
+Actions:
+- Committed the updated project state as `71ca4e6 docs: checkpoint ingestion milestone`. Final tracked status is clean; `main` is four commits ahead of `upstream/main`.
+- Restored chronological append order in `log.txt`, preserving prior entries and placing this session after the earlier bootstrap records.
+
+Context:
+tool=Codex desktop
+model=GPT-6 (Codex runtime)
+Repo Root: /home/ashwathraj/Acadimics/3.Semister3/Hackthons/NO Certificate/Decmeber orchestator/hackerrank-orchestrate-december26
+Branch: main; Worktree: main; Parent Agent: none. No push; Gemini API usage: none.
+
+## [2026-12-12T13:50:04Z] SESSION START (recorded after startup audit; exact runtime start unavailable)
+
+tool=Codex desktop
+model=GPT-6 (Codex runtime)
+Repo Root: /home/ashwathraj/Acadimics/3.Semister3/Hackthons/NO Certificate/Decmeber orchestator/hackerrank-orchestrate-december26
+Branch: main
+Worktree: main
+Parent Agent: none
+
+## [2026-12-12T13:50:04Z] Implement typed evidence models and temporal resolution
+
+User Prompt:
+Summary (attachment): User supplied Task 02 directing completion of six typed evidence models and a deterministic temporal evidence engine for outcome reports, secondary reports, ad limits, deliveries, A/B tests, and video metrics. Required source provenance, cutoff and settlement handling, authority/supersession, explicit ambiguity, real local regression examples, tests, project-state/log updates, and feature-level commits. Explicitly prohibited Gemini calls, optimization, CSV generation, branches, worktrees, and pushes. No credentials were included.
+
+Agent Response Summary:
+Rechecked the canonical checkout and task checkpoint; `main` was clean and ahead four commits. Inspected the six SQLite schemas and verified the named regression records exist. Implemented typed evidence records with immutable original-row provenance and strict date/count/financial parsing. Began temporal resolution work after confirming signed replacement, operational dashboard, pending/final, and future-effective capacity patterns in the supplied records.
+
+Actions:
+- Read the current Git status/history, root and code instructions, plan/state, and latest log entries. Did not repeat the dataset-parity audit.
+- Inspected actual rows for `delivery_1061`, `delivery_1003`, `delivery_04`, `delivery_947`, and `scope_1017` / `ad_50`; all named examples exist with the stated evidence pattern.
+- Added six typed source models and `SourceProvenance`; all 10 regression/ingestion tests pass so far (6 prior ingestion tests plus 4 evidence-model tests).
+- No Gemini calls, optimizer work, CSV generation, dataset edits, branch/worktree changes, or pushes.
+
+Context:
+tool=Codex desktop
+model=GPT-6 (Codex runtime)
+Repo Root: /home/ashwathraj/Acadimics/3.Semister3/Hackthons/NO Certificate/Decmeber orchestator/hackerrank-orchestrate-december26
+Branch: main; Worktree: main; Parent Agent: none. Evidence models are not committed yet; temporal resolver and regression coverage remain.
+
+### [2026-12-12T14:01:05Z] Task 02 completion checkpoint
+
+Agent Response Summary:
+Completed Task 02 on `main`. Added six typed evidence models with original-row provenance and deterministic temporal resolvers for deliveries, outcomes, secondary metrics, A/B records, video metrics, and ad limits. Authority, supersession, publication, settlement, effective-date, and ambiguity rules are captured in `temporal.py` and `PROJECT_PLAN.md`. No Gemini calls, optimizer work, CSV generation, or pushes.
+
+Actions:
+- Committed evidence models as `8c89863 feat: add typed evidence domain models`.
+- Committed temporal evidence engine and regression tests as `7b66889 feat: implement temporal evidence resolution`.
+- Ran all tests: 25 passed (6 ingestion, 4 evidence-model, 15 temporal).
+- Ran `python3 code/main.py`: 500 scored requests, 37 samples, 30 briefs and all eight database tables loaded; relationship and media checks passed.
+- Ran `python3 -m compileall -q code` and `git diff --check`; both passed.
+- Updated `PROJECT_PLAN.md` with the temporal precedence policy and `PROJECT_STATE.md` with the completion checkpoint. Dataset inputs were not modified.
+
+Context:
+tool=Codex desktop
+model=GPT-6 (Codex runtime)
+Repo Root: /home/ashwathraj/Acadimics/3.Semister3/Hackthons/NO Certificate/Decmeber orchestator/hackerrank-orchestrate-december26
+Branch: main; Worktree: main; Parent Agent: none. `main` was six commits ahead of `upstream/main` after the temporal feature commit; no push occurred. Next task: Campaign Contract Compiler. Gemini API usage: none.
+
+### [2026-12-12T14:02:14Z] Final state checkpoint
+
+Actions:
+- Committed the task plan and state updates in `ee22f87` and `3967995`; the last commit clarifies that tests were absent only at bootstrap.
+- Final `main` is eight commits ahead of `upstream/main` with a clean tracked tree. No push occurred.
+
+Context:
+tool=Codex desktop
+model=GPT-6 (Codex runtime)
+Repo Root: /home/ashwathraj/Acadimics/3.Semister3/Hackthons/NO Certificate/Decmeber orchestator/hackerrank-orchestrate-december26
+Branch: main; Worktree: main; Parent Agent: none. Next task: Campaign Contract Compiler. Gemini API usage: none.
+
+### [2026-12-12T14:25:58Z] Task 03 — Campaign Contract Compiler
+
+User Prompt:
+Summary (attachment): Build and test typed `DecisionContract` records for all 500 marketing requests and 30 briefs. Inspect actual rule language; preserve source provenance and missing values; implement precedence and deterministic extraction; add optional quota-controlled Gemini enrichment without a 500-call run; write internal machine-readable contracts plus coverage report; test difficult cases; update project documents and commit on `main`. No optimizer, output CSV, or push.
+
+Agent Response Summary:
+Implemented deterministic contract compilation for all 500 requests, a typed schema/provenance model, internal JSONL and coverage generation, and a guarded optional Gemini adapter. The full test suite passes. No Gemini calls were made because active quota was not verifiable; no optimizer, source edits, output CSV generation, or push occurred.
+
+Actions:
+- Added contract enums/dataclasses, rule provenance and status, case-specific objective/event/metric/operator/threshold/deadline extraction, counting units and deduplication cues, explicit timing and selected hard-constraint phrases, economic null states, signed contribution extraction, test/creative/comparison/forecast flags.
+- Implemented precedence by retaining brief qualifying-outcome defaults beside structured case-specific values and surfacing detected operator contradictions. Exact excerpts and source references accompany emitted rules.
+- Added optional `gemini-3.8-flash` enrichment adapter with key/quota/budget guards, structured JSON response validation, exact source excerpt checks, allowed-field checks, request hash/cache, usage recording, quota stop, bounded retries. Default budget is zero; not invoked.
+- Generated ignored `internal-artifacts/campaign_contracts.jsonl` (500 lines) and `internal-artifacts/contract_coverage.md`; compiler reported 500 compiled, 500 fully resolved, 0 partial/unresolved/conflicted, 0 Gemini candidates. Objective counts 418/52/30; operators 490 <= and 10 >=; missing outcome value 464 and incentive cost 490.
+- Added 5 compiler/enrichment tests. Full suite: 30 passed. `code/main.py`, contract compilation, compileall, and `git diff --check` passed.
+- Updated `PROJECT_PLAN.md`, `PROJECT_STATE.md`, `.gitignore`; internal generated data remains ignored. Did not alter official dataset files.
+
+Limitations:
+- “Fully resolved” currently means required structured fields and a recognized counting-unit cue resolved; it does not mean every natural-language phrase in every brief/question has been semantically audited. Coverage report counts are deterministic parser output, and manual semantic interpretation remains required for nuanced requirements before constraints consume them. This boundary is documented in project state.
+- Compiler rule families are conservative/scoped but not exhaustive; follow-up metric/constraint work should expand patterns with the remaining corpus cases and maintain unresolved status when evidence is ambiguous.
+- Gemini structured-output path was not live-tested, and no API/account quota state was available. Calls=0, tokens=0.
+
+Context:
+tool=Codex desktop
+model=GPT-6 (Codex runtime)
+Repo Root: /home/ashwathraj/Acadimics/3.Semister3/Hackthons/NO Certificate/Decmeber orchestator/hackerrank-orchestrate-december26
+Branch: main; Worktree: main; Parent Agent: none. Task commits to follow; no push.
