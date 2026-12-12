@@ -252,3 +252,33 @@ tool=Codex desktop
 model=GPT-6 (Codex runtime)
 Repo Root: /home/ashwathraj/Acadimics/3.Semister3/Hackthons/NO Certificate/Decmeber orchestator/hackerrank-orchestrate-december26
 Branch: main; Worktree: main; Parent Agent: none. Task commits to follow; no push.
+
+### [2026-12-12T14:49:18Z] Task 04 — Objective Metrics and Constraint Engine
+
+User Prompt:
+Summary (attachment): Audit Task 03 contract readiness; implement Decimal calculations for cost-per-outcome, net value, and maximum confirmed outcomes; evaluate secondary metrics and extra hard constraints using temporal resolver outputs; preserve status and provenance; assess all 500 requests; produce internal readiness report; test the full behavior; update project plan/state and append-only log; commit on `main`. No Gemini API calls, allocation optimizer, or final `output.csv`.
+
+Agent Response Summary:
+Implemented cutoff-aware primary metrics, secondary constraint evaluation, typed readiness/results, conservative aggregation guards, additional hard-rule outcomes, and full-dataset readiness artifacts. Audited and corrected three Task 03 parser gaps that affected calculation constraints. All 45 tests pass. One case is calculation-ready; 499 remain explicitly blocked or pending. No optimizer or final CSV was produced.
+
+Actions:
+- Added `metrics.py` with typed `MetricResult`, `ConstraintResult`, `CaseAssessment`, `Readiness`, and `ResultStatus` models; Decimal CPO, net value, and maximum-confirmed-outcome paths; Decimal secondary ratio comparison for `<=` and `>=`; and hard-constraint evaluations that never equate unresolved with pass.
+- Metrics use eligible request scopes and delivery visibility cutoffs, then consume the existing temporal resolvers for exact success-event outcome rows and selected secondary rows. Provenance includes report/delivery/scope IDs, cutoff, formula, selected measurement definitions, and excluded outcome evidence/reasons.
+- Case-level aggregation is blocked when multiple cohorts may overlap or lack compatible windows/deduplication proof. Zero CPO outcomes remain undefined; pending and unavailable outcomes are not changed to zero. Forecast stages are excluded.
+- Net value requires explicit per-outcome signed economics plus incentive value and basis; missing CSV economics and ambiguous units stay blocked. Fixture tests verify signed contribution minus spend and per-outcome incentive with Decimal arithmetic. Source audit: 52 net-value cases; structured outcome value absent in 16 and incentive cost absent in 42; explicit signed per-ad contributions in six. All 52 remain blocked because at least one required economic input/basis is missing. Campaign briefs provide budget/testing allowance, and two net-contribution briefs name returns/media deductions without numeric per-outcome contribution or incentive schedules.
+- Contract parser correction now recognizes 20 complete-block rules, 20 no-partial rules, 20 maximum-booking rules, 40 minimum-outcome rules, 10 positive-net-value gates, and 2 zero-tolerance live-mode misroute gates. The 2 misroute gates lack a matching evidence metric; block and booking requirements await a candidate plan. No unresolved additional constraint is marked passing.
+- Added `metric_main.py`; generated ignored `internal-artifacts/metric_readiness.jsonl` (500 cases) and `metric_readiness.md`. Readiness: 1 ready (case_433), 30 pending outcome evidence, 52 missing economic input, 417 ambiguous; 499 blocked. Secondary status counts: 1 pass, 11 pending, 488 ambiguous. Additional constraints extracted: 112; 0 pass/fail because none had adequate count evidence or an allocation plan.
+- Tests: full suite 45 passed, including ingestion, temporal, contracts, CPO, net-value basis, missing economics, max confirmed outcomes, both secondary operators, zero denominator, pending/forecast evidence, overlap ambiguity, zero-misroute unresolved handling, and all-500 assessment. Dataset validation, compileall, contract generation, metric report generation, and `git diff --check` passed.
+- Commits: `5624579` objective metrics/constraints; `c0feb0e` constraint extraction correction; `dc16ee5` readiness reporting. Project plan and state updated. No Gemini calls, optimizer, final CSV, branch, or push.
+
+Limitations:
+- Only one case currently has all required event, unit/window, spend, secondary, and cohort evidence to be considered ready. Most multi-delivery cohorts lack deduplication/non-overlap evidence, so their aggregate is ambiguous even when per-delivery reports exist.
+- The secondary evaluator does not pool delivery rates without explicit cohort compatibility. Candidate generation must use per-delivery measurements or add a proven disjoint-cohort aggregation rule.
+- Some contract fields (attribution and contract window) remain not stated in the Task 03 contracts. The metric readiness audit requires supporting selected outcome-report definitions before calculations proceed.
+- The two live-mode zero-misroute gates cannot be evaluated from the supplied reports. Add an authoritative evidence source before any optimizer can consider those cases eligible.
+
+Context:
+tool=Codex desktop
+model=GPT-6 (Codex runtime)
+Repo Root: /home/ashwathraj/Acadimics/3.Semister3/Hackthons/NO Certificate/Decmeber orchestator/hackerrank-orchestrate-december26
+Branch: main; Worktree: main; Parent Agent: none. Task 04 commits `5624579`, `c0feb0e`, `dc16ee5`; docs/test checkpoint changes committed on `main`. No push.

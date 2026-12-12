@@ -1,6 +1,6 @@
 # CAMPAIGN LEDGER — Project State
 
-Updated: 2026-12-12T14:48:20Z
+Updated: 2026-12-12T14:49:18Z
 
 ## Current checkpoint
 
@@ -8,7 +8,7 @@ Updated: 2026-12-12T14:48:20Z
 - Working directory: the verified competition checkout at `/home/ashwathraj/Acadimics/3.Semister3/Hackthons/NO Certificate/Decmeber orchestator/hackerrank-orchestrate-december26`.
 - Branch: `main`.
 - Latest official baseline: `44cc3a7 chore: update dataset`; live `upstream/main` matches.
-- Latest feature commits: `5624579` (metric and constraint evaluation), `c0feb0e` (contract rule extraction correction); Task 03 commits include `c04af84`, `148b922`, and `7adb4c4`.
+- Latest feature commits: `5624579` (metric and constraint evaluation), `c0feb0e` (contract rule extraction correction), `dc16ee5` (500-case readiness report); Task 03 commits include `c04af84`, `148b922`, and `7adb4c4`.
 - Bootstrap commit: `6fe8109 docs: establish campaign ledger project foundation`.
 - Remote setup: `upstream` is the organizer repository; `origin` is the personal repository. The personal repository contents endpoint reported that it is empty. Remote write permission has not been tested; no push has occurred.
 - Branch remains `main`; the bootstrap commit preserves the organizer commit history.
@@ -54,7 +54,7 @@ Implement Candidate Generation and the Deterministic Allocation Optimizer. Respe
 
 - Last completed feature: deterministic contract compilation, primary objective metric paths, secondary/additional constraint results, and independent 500-case readiness assessment layered on typed ingestion and temporal evidence resolution.
 - Latest feature commits: `5624579` (metrics and constraints); `c0feb0e` (contract rule extraction correction).
-- Latest tests: 43 passed; dataset validation reports all inputs, relationships, and media paths valid.
+- Latest tests: 45 passed; dataset validation reports all inputs, relationships, and media paths valid.
 - Current blocker: 499 requests have unresolved calculation readiness. Cohort overlap prevents safe aggregation for most cases; all net-value cases lack a required economic value or incentive basis; additional hard constraints need compatible evidence or an allocation plan.
 - Gemini API usage: none.
 - Submission requirements remaining: deterministic candidate allocation, creative/comparison analysis, auditor/serializer, full-run evaluation/reports, trace export, archives, and final user review.

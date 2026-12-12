@@ -39,6 +39,23 @@ class MetricEngineTests(unittest.TestCase):
         self.assertEqual(result.calculated_value,d.spend_usd/Decimal(report.count))
         self.assertIn('outcome:'+report.report_id,result.evidence_references)
 
+    def test_forecast_report_is_not_treated_as_confirmed(self):
+        req=next(r for r in self.ds.requests if r.case_id=='case_41')
+        ds,delivery,report=self.single_delivery_view(req)
+        forecast=replace(report,stage='forecast',measurement_definition='projected outcome within 7 days')
+        view=replace(ds,evidence=replace(ds.evidence,outcome_reports=(forecast,)))
+        result=evaluate_case(req,compile_contract(req,self.ds.briefs[req.campaign_id]),view).primary
+        self.assertIn(result.status,(ResultStatus.PENDING,ResultStatus.UNAVAILABLE))
+        self.assertIsNone(result.calculated_value)
+
+    def test_repeated_calculation_is_deterministic(self):
+        req=next(r for r in self.ds.requests if r.case_id=='case_41')
+        view,_,_=self.single_delivery_view(req)
+        contract=compile_contract(req,self.ds.briefs[req.campaign_id])
+        first=evaluate_case(req,contract,view).primary
+        second=evaluate_case(req,contract,view).primary
+        self.assertEqual(first,second)
+
     def test_zero_outcomes_does_not_produce_zero_cost(self):
         req=next(r for r in self.ds.requests if r.case_id=='case_41')
         ds,_,_=self.single_delivery_view(req,count_override=0)
