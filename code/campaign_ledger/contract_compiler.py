@@ -85,18 +85,21 @@ def compile_contract(req: CampaignRequest, brief: CampaignBrief) -> DecisionCont
     constraints: list[HardConstraint] = []
     for m in re.finditer(r"require at least (\d+) confirmed outcomes", q, re.I):
         e=_ev("question.minimum_confirmed",qr,SourceType.REQUEST_QUESTION,"case_specific",m.group(0)); constraints.append(HardConstraint("minimum_confirmed_outcomes",ComparisonOperator.GE,int(m.group(1)),"outcomes",e))
-    for pat, kind, value in [(r"positive net value only", "positive_net_value_only", True),(r"zero (?:failed|failure|errors?)|no (?:failed|failure|errors?)", "zero_tolerance_failures", 0),
-      (r"no partial(?: allocation| booking)?", "no_partial_allocation", True),(r"complete blocks?", "complete_block", True)]:
+    for pat, kind, value in [(r"require zero [\w -]*(?:misroutes?|failures?|errors?)", "zero_tolerance", 0),
+      (r"no partial(?: allocation| booking)?|all-or-nothing|full-budget alternatives?", "no_partial_allocation", True),(r"complete blocks?|full-budget alternatives?", "complete_block", True)]:
         for m in re.finditer(pat,q,re.I):
             e=_ev("question."+kind,qr,SourceType.REQUEST_QUESTION,"case_specific",m.group(0)); constraints.append(HardConstraint(kind,None,value,None,e))
     def flag(pattern: str) -> CompiledField:
         m=re.search(pattern,q,re.I)
-        return CompiledField(bool(m),RuleStatus.RESOLVED,(_ev("question.rule",qr,SourceType.REQUEST_QUESTION,"case_specific",m.group(0)) if m else ()))
-    complete=flag(r"complete blocks?|all-or-nothing")
-    no_partial=flag(r"no partial(?: allocation| booking)?|all-or-nothing")
-    max_book=CompiledField(None,RuleStatus.NOT_STATED)
+        return CompiledField(bool(m),RuleStatus.RESOLVED,((_ev("question.rule",qr,SourceType.REQUEST_QUESTION,"case_specific",m.group(0)),) if m else ()))
+    complete=flag(r"complete blocks?|all-or-nothing|full-budget alternatives?")
+    no_partial=flag(r"no partial(?: allocation| booking)?|all-or-nothing|full-budget alternatives?")
+    max_match=re.search(r"(?:use|book) at most one(?: complete block)?",q,re.I)
+    max_book=CompiledField(1,RuleStatus.RESOLVED,(_ev("question.maximum_bookings",qr,SourceType.REQUEST_QUESTION,"case_specific",max_match.group(0)),)) if max_match else CompiledField(None,RuleStatus.NOT_STATED)
+    if max_match: constraints.append(HardConstraint("maximum_bookings",ComparisonOperator.LE,1,"bookings",_ev("question.maximum_bookings",qr,SourceType.REQUEST_QUESTION,"case_specific",max_match.group(0))))
     min_out=CompiledField(None,RuleStatus.NOT_STATED)
-    positive=flag(r"positive net value only")
+    positive=flag(r"positive net value(?: only)?")
+    if positive.value: constraints.append(HardConstraint("positive_net_value_only",None,True,None,positive.evidence[0]))
     if req.outcome_value_usd is None: ov=CompiledField(None,RuleStatus.NOT_STATED)
     else: ov=CompiledField(req.outcome_value_usd,RuleStatus.RESOLVED,(_ev("request.outcome_value",fr+".outcome_value_usd",SourceType.REQUEST_FIELD,"case_specific",str(req.outcome_value_usd)),))
     if req.incentive_cost_usd is None: ic=CompiledField(None,RuleStatus.NOT_STATED)
