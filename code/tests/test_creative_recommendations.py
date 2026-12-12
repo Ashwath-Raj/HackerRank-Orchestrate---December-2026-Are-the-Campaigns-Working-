@@ -8,6 +8,7 @@ from campaign_ledger.creative_recommendations import (
     _peer_folder_matches,
     build_creative_recommendations,
     extract_creative_change,
+    extract_experiment_change,
 )
 
 
@@ -130,6 +131,56 @@ class CreativeRecommendationTests(unittest.TestCase):
             extract_creative_change("Design a comparison that tests whether a concrete cost-ownership example makes the offer clearer."),
             "Show a concrete cost-ownership example in the creative.",
         )
+
+
+    def test_day1_corpus_treatments_are_extracted(self):
+        cases = {
+            "Recommend a text-only A/B test for the workspace prompt.": "Test a text-only workspace prompt against the current approved prompt.",
+            "should the ZIP availability check appear before the basket example?": "Place the zip availability check before the basket example in the creative.",
+            "would a more explicit model check avoid low-quality starts?": "Make the model check more explicit in the opening creative.",
+            "can the first shot show the ear fit while holding the use case fixed?": "Show the ear fit in the first shot; keep the use case fixed.",
+            "should the sizing guide show its audience more explicitly?": "Make the intended audience explicit in the sizing guide.",
+            "would showing the correct parlour name first reduce location errors?": "Show the correct parlour name first in the creative.",
+            "What A/B test would show whether leading with compatibility helps?": "Lead with compatibility in the creative treatment.",
+            "would stating PIN-code eligibility reduce mismatched clicks?": "State pin-code eligibility clearly in the creative.",
+            "should test mode be shown before the first payment interaction?": "Show test mode before the first payment interaction in the creative.",
+            "should retailer availability appear before the festive montage?": "Place retailer availability before the festive montage in the creative.",
+            "would showing the exact workflow earlier change qualified orders?": "Show the exact workflow earlier in the creative.",
+            "a clearer booking cue": "Make the booking cue clearer before the booking action.",
+            "when should the workflow check appear in the ad?": "Test the position of the workflow-check cue within the ad.",
+        }
+        for question, expected in cases.items():
+            with self.subTest(question=question):
+                self.assertEqual(extract_creative_change(question), expected)
+
+    def test_day1_visual_notes_cover_all_generic_brand_assets(self):
+        for brand in ("anker-soundcore", "best-buy", "dunkin", "ford-pro-uk", "gong-cha-vietnam", "google-pixel", "lindt", "square", "new-balance", "meesho"):
+            with self.subTest(brand=brand):
+                detail = VISUAL[brand].casefold()
+                self.assertNotIn("no campaign-specific detail was retained", detail)
+                self.assertGreaterEqual(len(detail.split()), 8)
+
+    def test_day1_ambiguous_experiment_fragments_stay_suppressed(self):
+        for question in (
+            "Give a follow-up test for the eligible edit.",
+            "Recommend a test that could qualify them earlier.",
+            "Design a test for the next pickup flight.",
+        ):
+            with self.subTest(question=question):
+                self.assertIsNone(extract_creative_change(question))
+
+    def test_noncreative_experiment_variables_are_preserved_separately(self):
+        q = "Inspect the served playback windows and the latest handoff. Propose a clean next test for the placement."
+        self.assertEqual(extract_experiment_change(q, "placement"), "placement")
+        self.assertIsNone(extract_creative_change(q))
+        q2 = "Can the Postman team run a meaningful opening-copy test by the February 25 readout?"
+        self.assertEqual(extract_experiment_change(q2, "opening-copy test"), "Test an alternate opening-copy treatment against the current approved copy.")
+
+    def test_lovable_eligible_edit_resolves_to_single_field_copy_change(self):
+        q = "The Northeast Lovable account must reserve one workspace creative. The edits came from the same master, so check the portion that actually ran and the current handoff. Explain what the readout supports and give a follow-up test for the eligible edit."
+        expected = "Add the opening line: ‘Run the required workflow before publishing your first project.’ Keep CTA, media, audience, placement and offer fixed."
+        self.assertEqual(extract_experiment_change(q, "eligible edit"), expected)
+        self.assertIsNone(extract_creative_change(q))
 
 
 if __name__ == "__main__":

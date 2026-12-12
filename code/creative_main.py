@@ -11,7 +11,7 @@ from campaign_ledger.contract_compiler import compile_dataset
 from campaign_ledger.candidate_engine import generate_candidates, optimize_dataset
 from campaign_ledger.metrics import assess_dataset
 from campaign_ledger.temporal import resolve_outcome_report, resolve_secondary_report
-from campaign_ledger.creative_recommendations import build_creative_recommendations, extract_creative_change
+from campaign_ledger.creative_recommendations import build_creative_recommendations, extract_creative_change, extract_experiment_change
 
 
 def jpeg_dimensions(path: Path) -> tuple[int, int] | None:
@@ -64,13 +64,20 @@ VISUAL = {
  'postman':'API guide/document cover imagery and guide-download messaging.',
  'ramp':'Spend dashboards and finance/product UI.',
  'linkedin':'Business spend workflow/dashboard imagery.',
- 'meesho':'Apparel and accessories product imagery.',
+ 'meesho':'First-order promotion uses a flat-lay of a red, white and gold traditional outfit; a separate returning-shopper asset uses balloon imagery. Do not transfer its offer terms.',
  'ikea':'Furniture and anchoring/safety instruction imagery.',
  'chagee':'Tea drinks and product carousel imagery.',
  'flipkart':'Pet/home accessory product image.',
  'draftkings':'Sports/mobile game interface imagery.',
- 'new-balance':'Footwear product/store imagery.',
-    'anker-soundcore': 'Open-ear Soundcore earbuds shown worn on an ear and held close to camera; lifestyle/product demonstration.',
+ 'new-balance':"Retail promotion still with red, white and grey shopping bags under 'Up to 40% off select styles'; offer-validity text appears below the headline. Do not transfer its offer terms.",
+    'anker-soundcore': 'Clip-style open-ear earbud shown seated around the ear in a tight side-profile crop; companion still shows a reviewer holding a single earbud close to camera.',
+ 'best-buy': "Black Garmin smartwatch centered on a blue holiday graphic with a prominent 'Save $250' callout; the peer's price claim must not be reused.",
+ 'dunkin': "Creator holds a croissant/breakfast item and iced drink together under the text 'trying Dunkin's $6 Meal Deal'; the peer's price/offer must not be reused.",
+ 'ford-pro-uk': "White Ford E-Transit shown in a worksite/loading context with 'Clock in, fully charged'; companion Ranger creative shows an outdoor vehicle and a 72-hour test-drive CTA.",
+ 'gong-cha-vietnam': 'Mint-series drinks arranged on an aqua background with visible toppings, mint leaves and chocolate-cookie garnish.',
+ 'google-pixel': "Close-up of a smartwatch screen with a readable chat bubble: 'You're glowing'.",
+ 'lindt': "Red holiday gift scene with a decorated tree and gift boxes under the headline 'Chocolate Gifts Delivered to Your Door'.",
+ 'square': "Two merchant-in-context stills: POS setup beside 'Easy to set up. Ready to sell.' and a counter/tablet scene beside 'Switch to Square and get paid faster.'.",
 }
 
 def main():
@@ -228,9 +235,9 @@ def main():
   for om in re.finditer(r'(accelerated) costs?\s+\$\s*(\d+(?:\.\d{1,2})?)\s+total,\s*needs\s+(\d+) per arm,\s*can deliver\s+(\d+) per arm per day,\s*and has\s+(\d+) approved unique users per arm in total',pricing_text,re.I):
    name,cost,need,rate,avail=om.groups(); days=math.ceil(int(need)/int(rate)); result=(start_date+timedelta(days=days+(report_days or 0))) if start_date and report_days is not None else None
    quote_options.append(dict(option=name.casefold(),cost_usd=cost,required_users_per_arm=int(need),available_users_per_arm=int(avail),sample_feasible=int(avail)>=int(need),delivery_days=days,reporting_days=report_days,estimated_result_date=result.isoformat() if result else None,deadline_feasible=(result<=test_deadline if result and test_deadline else None)))
-  # Re-parse the request for a concrete treatment. Broad legacy regexes can
-  # mistake flight/scheduling phrases for the creative variable.
-  change = extract_creative_change(r.question)
+  # Preserve explicit experiment variables separately from creative advice.
+  # A test proposal may be valid even when no performance-backed creative edit is justified.
+  change = extract_experiment_change(r.question, change)
   if explicit_future and change:
    decision=decisions.get(r.case_id)
    remaining=decision.unallocated_budget_usd if decision else None

@@ -261,7 +261,7 @@ def generate_candidates(
     contracts: Iterable[DecisionContract],
     dataset: Dataset,
 ) -> tuple[AllocationCandidate, ...]:
-    """Enumerate request-linked scope × campaign-ad choices and retain rejected combinations."""
+    """Enumerate request-linked scope × ad × individual historical-delivery candidates."""
     contract_map = {c.case_id: c for c in contracts}
     candidates: list[AllocationCandidate] = []
     for request in requests:
@@ -328,86 +328,96 @@ def generate_candidates(
                 if not visible:
                     candidates.append(AllocationCandidate(**{**base, "status": CandidateStatus.NO_HISTORICAL_EVIDENCE, "rejection_reasons": ("No cutoff-visible historical delivery for this ad/scope",)}))
                     continue
-                if len(visible) != 1:
-                    candidates.append(AllocationCandidate(**{**base, "status": CandidateStatus.AMBIGUOUS_EVIDENCE, "rejection_reasons": ("Repeated deliveries in this ad/scope have no demonstrated cohort disjointness",)}))
-                    continue
+                # Assess each historical delivery independently. Repeated deliveries
+                # are alternatives, not an aggregate: without cohort-disjointness proof
+                # they must never be summed into one historical rate.
+                for delivery in visible:
+                    candidate_id = f"{request.case_id}:{ad_id}:{scope_id}:{delivery.delivery_id}"
+                    base["candidate_id"] = candidate_id
+                    base["historical_delivery_ids"] = (delivery.delivery_id,)
+                    refs = [
+                        f"request:{request.case_id}",
+                        f"contract:{request.case_id}",
+                        f"scope:{scope_id}",
+                        f"ad:{ad_id}",
+                        f"delivery:{delivery.delivery_id}",
+                    ]
+                    base["evidence_references"] = tuple(refs)
+                    out = resolve_outcome_report(dataset.evidence.outcome_reports, delivery.delivery_id, request.success_event, request.as_of)
+                    secondary = resolve_secondary_report(dataset.evidence.secondary_reports, delivery.delivery_id, request.secondary_metric, request.as_of)
+                    limit_resolution = resolve_ad_limit(dataset.evidence.ad_limits, scope_id, ad_id, request.as_of)
+                    limit = limit_resolution.records[0] if limit_resolution.status is EvidenceStatus.CONFIRMED and len(limit_resolution.records) == 1 else None
+                    refs.extend(f"outcome:{x}" for x in out.source_ids or out.candidate_source_ids)
+                    refs.extend(f"secondary:{x}" for x in secondary.source_ids or secondary.candidate_source_ids)
+                    refs.extend(f"ad_limit:{x}" for x in limit_resolution.source_ids or limit_resolution.candidate_source_ids)
+                    refs.extend(f"rejected:{x}" for x in excluded)
+                    refs.extend(f"rejected:{x.source_id}:{x.reason}" for x in out.rejected + secondary.rejected + limit_resolution.rejected)
 
-                delivery = visible[0]
-                out = resolve_outcome_report(dataset.evidence.outcome_reports, delivery.delivery_id, request.success_event, request.as_of)
-                secondary = resolve_secondary_report(dataset.evidence.secondary_reports, delivery.delivery_id, request.secondary_metric, request.as_of)
-                limit_resolution = resolve_ad_limit(dataset.evidence.ad_limits, scope_id, ad_id, request.as_of)
-                limit = limit_resolution.records[0] if limit_resolution.status is EvidenceStatus.CONFIRMED and len(limit_resolution.records) == 1 else None
-                refs.extend(f"outcome:{x}" for x in out.source_ids or out.candidate_source_ids)
-                refs.extend(f"secondary:{x}" for x in secondary.source_ids or secondary.candidate_source_ids)
-                refs.extend(f"ad_limit:{x}" for x in limit_resolution.source_ids or limit_resolution.candidate_source_ids)
-                refs.extend(f"rejected:{x}" for x in excluded)
-                refs.extend(f"rejected:{x.source_id}:{x.reason}" for x in out.rejected + secondary.rejected + limit_resolution.rejected)
+                    candidate_contract, contribution, contribution_evidence, conflict = _candidate_contract(contract, limit)
+                    if contribution_evidence:
+                        refs.append(contribution_evidence.source_ref)
+                    if conflict:
+                        candidates.append(AllocationCandidate(**{**base, "historical_spend_usd": delivery.spend_usd, "status": CandidateStatus.AMBIGUOUS_EVIDENCE, "rejection_reasons": ("Request and current signed ad-limit contributions conflict",), "evidence_references": tuple(refs)}))
+                        continue
 
-                candidate_contract, contribution, contribution_evidence, conflict = _candidate_contract(contract, limit)
-                if contribution_evidence:
-                    refs.append(contribution_evidence.source_ref)
-                if conflict:
-                    candidates.append(AllocationCandidate(**{**base, "historical_spend_usd": delivery.spend_usd, "status": CandidateStatus.AMBIGUOUS_EVIDENCE, "rejection_reasons": ("Request and current signed ad-limit contributions conflict",), "evidence_references": tuple(refs)}))
-                    continue
+                    view = _view_for_candidate(dataset, scope, delivery, request.secondary_metric)
+                    assessment = evaluate_case(request, candidate_contract, view)
+                    additions = list(assessment.additional_constraints)
+                    for index, gate in enumerate(candidate_contract.hard_constraints):
+                        if gate.kind == "zero_tolerance":
+                            additions[index] = _zero_tolerance_result(request, gate, delivery, dataset)
+                    assessment = replace(assessment, additional_constraints=tuple(additions))
+                    status, reasons = _candidate_result_status(assessment, candidate_contract, limit, request)
+                    outcome_report = out.records[0] if len(out.records) == 1 and out.status in (EvidenceStatus.CONFIRMED, EvidenceStatus.MEASURED_ZERO) else None
+                    outcomes = outcome_report.count if outcome_report else None
+                    spend = delivery.spend_usd
+                    if spend is None or spend <= 0:
+                        status, reasons = CandidateStatus.REJECTED, reasons + ("Historical delivery spend is missing or zero",)
+                    rate = Decimal(outcomes) / spend if outcomes is not None and outcomes > 0 and spend is not None and spend > 0 else None
+                    if outcomes == 0 and status in (CandidateStatus.VALID, CandidateStatus.ALLOCATION_TIME):
+                        status, reasons = CandidateStatus.FAILED_CONSTRAINT, reasons + ("Confirmed outcomes are zero; forecast rate is undefined",)
 
-                view = _view_for_candidate(dataset, scope, delivery, request.secondary_metric)
-                assessment = evaluate_case(request, candidate_contract, view)
-                additions = list(assessment.additional_constraints)
-                for index, gate in enumerate(candidate_contract.hard_constraints):
-                    if gate.kind == "zero_tolerance":
-                        additions[index] = _zero_tolerance_result(request, gate, delivery, dataset)
-                assessment = replace(assessment, additional_constraints=tuple(additions))
-                status, reasons = _candidate_result_status(assessment, candidate_contract, limit, request)
-                outcome_report = out.records[0] if len(out.records) == 1 and out.status in (EvidenceStatus.CONFIRMED, EvidenceStatus.MEASURED_ZERO) else None
-                outcomes = outcome_report.count if outcome_report else None
-                spend = delivery.spend_usd
-                if spend is None or spend <= 0:
-                    status, reasons = CandidateStatus.REJECTED, reasons + ("Historical delivery spend is missing or zero",)
-                rate = Decimal(outcomes) / spend if outcomes is not None and outcomes > 0 and spend is not None and spend > 0 else None
-                if outcomes == 0 and status in (CandidateStatus.VALID, CandidateStatus.ALLOCATION_TIME):
-                    status, reasons = CandidateStatus.FAILED_CONSTRAINT, reasons + ("Confirmed outcomes are zero; forecast rate is undefined",)
+                    ad_cap = limit.max_spend_usd if limit else None
+                    caps = [x for x in (scope_cap, ad_cap) if x is not None]
+                    maximum = min(caps) if caps else None
+                    if limit_resolution.status is EvidenceStatus.AMBIGUOUS:
+                        status, reasons = CandidateStatus.AMBIGUOUS_EVIDENCE, reasons + (limit_resolution.ambiguity or "Conflicting effective spend limits",)
+                    if maximum is None and status in (CandidateStatus.VALID, CandidateStatus.ALLOCATION_TIME):
+                        status, reasons = CandidateStatus.PENDING_EVIDENCE, reasons + ("No effective scope/ad spend limit is established",)
+                    elif maximum is not None and maximum <= 0:
+                        status, reasons = CandidateStatus.FAILED_CONSTRAINT, reasons + ("Effective candidate spend limit is zero",)
 
-                ad_cap = limit.max_spend_usd if limit else None
-                caps = [x for x in (scope_cap, ad_cap) if x is not None]
-                maximum = min(caps) if caps else None
-                if limit_resolution.status is EvidenceStatus.AMBIGUOUS:
-                    status, reasons = CandidateStatus.AMBIGUOUS_EVIDENCE, reasons + (limit_resolution.ambiguity or "Conflicting effective spend limits",)
-                if maximum is None and status in (CandidateStatus.VALID, CandidateStatus.ALLOCATION_TIME):
-                    status, reasons = CandidateStatus.PENDING_EVIDENCE, reasons + ("No effective scope/ad spend limit is established",)
-                elif maximum is not None and maximum <= 0:
-                    status, reasons = CandidateStatus.FAILED_CONSTRAINT, reasons + ("Effective candidate spend limit is zero",)
+                    block = _block_quote(candidate_contract, request, limit)
+                    if (candidate_contract.allocation.complete_block.value or candidate_contract.allocation.no_partial_allocation.value) and block is None:
+                        status, reasons = CandidateStatus.PENDING_EVIDENCE, reasons + ("No signed complete-block quote is available",)
 
-                block = _block_quote(candidate_contract, request, limit)
-                if (candidate_contract.allocation.complete_block.value or candidate_contract.allocation.no_partial_allocation.value) and block is None:
-                    status, reasons = CandidateStatus.PENDING_EVIDENCE, reasons + ("No signed complete-block quote is available",)
+                    if outcomes is not None:
+                        for gate in candidate_contract.hard_constraints:
+                            if gate.kind == "minimum_confirmed_outcomes" and outcomes < int(gate.value):
+                                status, reasons = CandidateStatus.FAILED_CONSTRAINT, reasons + (f"{outcomes} confirmed outcomes are below minimum {gate.value}",)
+                    if candidate_contract.objective.value.value == "net_value":
+                        explicit_incentive_unit = bool(re.search(r"per[- ](?:order|unit|outcome|qualifying) incentive", request.question, re.I))
+                        if contribution is None or request.incentive_cost_usd is None or not explicit_incentive_unit:
+                            status, reasons = CandidateStatus.MISSING_ECONOMICS, reasons + ("Per-ad contribution and per-outcome incentive basis must both be explicit",)
+                    if candidate_contract.allocation.positive_net_value_only.value and contribution is not None and request.incentive_cost_usd is not None and rate:
+                        if (contribution - request.incentive_cost_usd) * rate - Decimal(1) <= 0:
+                            status, reasons = CandidateStatus.FAILED_CONSTRAINT, reasons + ("Projected net value per dollar is not positive",)
 
-                if outcomes is not None:
-                    for gate in candidate_contract.hard_constraints:
-                        if gate.kind == "minimum_confirmed_outcomes" and outcomes < int(gate.value):
-                            status, reasons = CandidateStatus.FAILED_CONSTRAINT, reasons + (f"{outcomes} confirmed outcomes are below minimum {gate.value}",)
-                if candidate_contract.objective.value.value == "net_value":
-                    explicit_incentive_unit = bool(re.search(r"per[- ](?:order|unit|outcome|qualifying) incentive", request.question, re.I))
-                    if contribution is None or request.incentive_cost_usd is None or not explicit_incentive_unit:
-                        status, reasons = CandidateStatus.MISSING_ECONOMICS, reasons + ("Per-ad contribution and per-outcome incentive basis must both be explicit",)
-                if candidate_contract.allocation.positive_net_value_only.value and contribution is not None and request.incentive_cost_usd is not None and rate:
-                    if (contribution - request.incentive_cost_usd) * rate - Decimal(1) <= 0:
-                        status, reasons = CandidateStatus.FAILED_CONSTRAINT, reasons + ("Projected net value per dollar is not positive",)
-
-                if status is CandidateStatus.VALID and (
-                    candidate_contract.allocation.complete_block.value
-                    or candidate_contract.allocation.no_partial_allocation.value
-                    or candidate_contract.allocation.maximum_bookings.value is not None
-                ):
-                    status = CandidateStatus.ALLOCATION_TIME
-                cost = Decimal(spend) / Decimal(outcomes) if spend is not None and spend > 0 and outcomes is not None and outcomes > 0 else None
-                candidates.append(AllocationCandidate(
-                    candidate_id, request.case_id, request.campaign_id, ad_id, scope_id,
-                    base["country"], base["region"], base["audience"], base["platform"], base["channel"], True,
-                    (delivery.delivery_id,), spend, outcomes, rate, cost, contribution, request.incentive_cost_usd,
-                    maximum, scope_cap, limit.remaining_capacity if limit else None, block,
-                    assessment.primary, assessment.secondary, assessment.additional_constraints, candidate_contract.allocation, status,
-                    tuple(dict.fromkeys(reasons)), tuple(dict.fromkeys(refs)), request.as_of.isoformat(),
-                ))
+                    if status is CandidateStatus.VALID and (
+                        candidate_contract.allocation.complete_block.value
+                        or candidate_contract.allocation.no_partial_allocation.value
+                        or candidate_contract.allocation.maximum_bookings.value is not None
+                    ):
+                        status = CandidateStatus.ALLOCATION_TIME
+                    cost = Decimal(spend) / Decimal(outcomes) if spend is not None and spend > 0 and outcomes is not None and outcomes > 0 else None
+                    candidates.append(AllocationCandidate(
+                        candidate_id, request.case_id, request.campaign_id, ad_id, scope_id,
+                        base["country"], base["region"], base["audience"], base["platform"], base["channel"], True,
+                        (delivery.delivery_id,), spend, outcomes, rate, cost, contribution, request.incentive_cost_usd,
+                        maximum, scope_cap, limit.remaining_capacity if limit else None, block,
+                        assessment.primary, assessment.secondary, assessment.additional_constraints, candidate_contract.allocation, status,
+                        tuple(dict.fromkeys(reasons)), tuple(dict.fromkeys(refs)), request.as_of.isoformat(),
+                    ))
     return tuple(candidates)
 
 

@@ -2,11 +2,13 @@
 from __future__ import annotations
 
 import argparse
+import json
 from collections import Counter, defaultdict
 from pathlib import Path
 
 from campaign_ledger.candidate_engine import generate_candidates, optimize_dataset
 from campaign_ledger.contract_compiler import compile_dataset
+from campaign_ledger.contracts import jsonable
 from campaign_ledger.ingestion import load_dataset
 from campaign_ledger.metrics import assess_dataset
 
@@ -22,6 +24,10 @@ def main() -> int:
     candidates = generate_candidates(data.requests, contracts, data)
     decisions = optimize_dataset(data.requests, contracts, candidates, data)
     args.out.mkdir(parents=True, exist_ok=True)
+    # Persist candidate-level assessments without pooling historical deliveries.
+    with (args.out / "candidate_metrics.jsonl").open("w", encoding="utf-8") as f:
+        for candidate in candidates:
+            f.write(json.dumps(jsonable(candidate), sort_keys=True) + "\n")
     contract_by_case = {c.case_id: c for c in contracts}
     request_by_case = {r.case_id: r for r in data.requests}
 

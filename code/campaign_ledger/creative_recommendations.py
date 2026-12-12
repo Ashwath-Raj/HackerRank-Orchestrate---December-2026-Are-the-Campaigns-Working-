@@ -28,45 +28,73 @@ def _normal(value: object) -> str:
 
 
 def extract_creative_change(question: str) -> str | None:
-    """Extract a concrete treatment; return None for scheduling/admin fragments."""
+    """Extract an explicit creative treatment; reject administrative fragments."""
     q = str(question or "")
     draft = re.search(r"draft creative question is\s*['‘\"](.+?)['’\"]", q, re.I)
     text = draft.group(1).strip().rstrip("?.! ") if draft else q
-    t = text.casefold().strip().rstrip("?.! ")
+    t = re.sub(r"\s+", " ", text.casefold().strip().rstrip("?.! "))
 
-    # Imperative, concrete formulations from quoted creative questions.
-    m = re.fullmatch(r"could an? (.+?) shot improve .+", t, re.I)
-    if m:
-        return f"Use an {m.group(1)} shot as the opening visual."
-
-    patterns: list[tuple[str, str]] = [
-        (r"should the ad show (.+?) before (.+)", r"Show \1 before \2 in the creative."),
-        (r"should (?:the ad )?show (.+?) before (.+)", r"Show \1 before \2 in the creative."),
-        (r"would explaining (.+?) more plainly improve .+", r"Explain \1 more plainly in the opening creative."),
-        (r"does moving (.+?) earlier (?:reduce|improve|increase) .+", r"Move \1 earlier in the creative."),
-        (r"can an? (.+?) improve .+", r"Show \1 in the creative."),
-        (r"can an? (.+?) cue improve .+", r"Show \1 cue in the creative."),
-        (r"does an? (.+?) help .+", r"Use \1 in the creative treatment."),
-        (r"would an? (.+?) help .+", r"Use \1 in the creative treatment."),
-    ]
-    for pattern, replacement in patterns:
-        m = re.fullmatch(pattern, t, re.I)
-        if m:
-            action = re.sub(r"\s+", " ", re.sub(pattern, replacement, t, flags=re.I)).strip()
-            return action[0].upper() + action[1:] if action else None
-
-    # Named IKEA test shorthand: retain the concrete model-check opening intent.
-    if re.search(r"\bmodel-check opening test\b", t, re.I):
+    # Named treatments with a sufficiently concrete changed element.
+    if re.search(r"\btext[- ]only a/b test for the workspace prompt\b", t):
+        return "Test a text-only workspace prompt against the current approved prompt."
+    if re.search(r"\bmodel-check opening test\b", t):
         return "Open with the eligible dresser model check."
-
-    # Directly worded treatment requests.
-    m = re.search(r"\btest that surfaces (.+?) before (.+?)(?:\.|$)", t)
+    m = re.search(r"\bcould an? (.+?) shot improve .+", t)
     if m:
-        return f"Surface {m.group(1).strip()} before {m.group(2).strip()}."
-    m = re.search(r"\b(a larger product crop) helps\b", t)
+        return f"Use an {m.group(1).strip()} shot as the opening visual."
+    m = re.search(r"\bshould (?:the ad )?show (.+?) before (.+)", t)
+    if m:
+        return f"Show {m.group(1).strip()} before {m.group(2).strip()} in the creative."
+    m = re.search(r"\bshould (.+?) appear before (.+)", t)
+    if m:
+        return f"Place {m.group(1).strip()} before {m.group(2).strip()} in the creative."
+    m = re.search(r"\bwould explaining (.+?) more plainly improve .+", t)
+    if m:
+        return f"Explain {m.group(1).strip()} more plainly in the opening creative."
+    m = re.search(r"\bdoes moving (.+?) earlier (?:reduce|improve|increase|change) .+", t)
+    if m:
+        return f"Move {m.group(1).strip()} earlier in the creative."
+    m = re.search(r"\bcan (an?|the) (.+?) improve .+", t)
+    if m:
+        article, cue = m.groups()
+        return f"Show {article} {cue.strip()} in the creative."
+    m = re.search(r"\bcan the first shot show (.+?) while holding .+ fixed", t)
+    if m:
+        return f"Show {m.group(1).strip()} in the first shot; keep the use case fixed."
+    m = re.search(r"\bwould a more explicit (.+?) avoid .+", t)
+    if m:
+        return f"Make the {m.group(1).strip()} more explicit in the opening creative."
+    m = re.search(r"\bcould (.+?)-specific examples make .+ easier to recognize", t)
+    if m:
+        return f"Use {m.group(1).strip()}-specific examples in the creative."
+    m = re.search(r"\bshould the (.+?) show its audience more explicitly", t)
+    if m:
+        return f"Make the intended audience explicit in the {m.group(1).strip()}."
+    m = re.search(r"\bwould showing the (.+?) first reduce .+", t)
+    if m:
+        return f"Show the {m.group(1).strip()} first in the creative."
+    m = re.search(r"\bwould showing the (.+?) earlier change .+", t)
+    if m:
+        return f"Show the {m.group(1).strip()} earlier in the creative."
+    m = re.search(r"\bwould stating (.+?) reduce .+", t)
+    if m:
+        return f"State {m.group(1).strip()} clearly in the creative."
+    m = re.search(r"\bshould (.+?) be shown before (.+)", t)
+    if m:
+        return f"Show {m.group(1).strip()} before {m.group(2).strip()} in the creative."
+    m = re.search(r"\bshould (.+?) appear before (.+)", t)
+    if m:
+        return f"Place {m.group(1).strip()} before {m.group(2).strip()} in the creative."
+    m = re.search(r"\bwhat a/b test would show whether leading with (.+?) helps", t)
+    if m:
+        return f"Lead with {m.group(1).strip()} in the creative treatment."
+    m = re.search(r"\bleading with (.+?) helps", t)
+    if m:
+        return f"Lead with {m.group(1).strip()} in the creative treatment."
+    m = re.search(r"\b(a larger product crop) helps", t)
     if m:
         return "Use a larger product crop for the featured product."
-    m = re.search(r"\b(a concrete cost[- ]ownership example) makes the offer clearer\b", t)
+    m = re.search(r"\b(a concrete cost[- ]ownership example) makes the offer clearer", t)
     if m:
         return "Show a concrete cost-ownership example in the creative."
     m = re.search(r"\b(gives buyers a size cue earlier)\b", t)
@@ -75,11 +103,42 @@ def extract_creative_change(question: str) -> str | None:
     m = re.search(r"\b(earlier prompt)\b", t)
     if m and re.search(r"try|test|follow-up|propose", t):
         return "Move the prompt earlier in the creative."
-    m = re.search(r"\b(clearer opening)\b", t)
+    m = re.search(r"\b(clearer booking cue)\b", t)
     if m:
+        return "Make the booking cue clearer before the booking action."
+    if re.search(r"\bclearer opening\b", t):
         return "Use a clearer opening in the treatment."
+    m = re.search(r"\b(earlier workflow-check placement|workflow check appear in the ad)\b", t)
+    if m:
+        return "Test the position of the workflow-check cue within the ad."
+    m = re.search(r"\bopening[- ]copy test\b", t)
+    if m:
+        return "Test an alternate opening-copy treatment against the current approved copy."
+    m = re.search(r"\btest that surfaces (.+?) before (.+?)(?:\.|$)", t)
+    if m:
+        return f"Surface {m.group(1).strip()} before {m.group(2).strip()}."
 
-    # Do not accept phrases like "next pickup flight" or "eligible edit".
+    # Reject vague fragments (e.g. eligible edit, qualify them earlier, placement,
+    # and next pickup flight). These are not creative treatments.
+    return None
+
+
+def extract_experiment_change(question: str, legacy_change: str | None) -> str | None:
+    """Recover explicit experiment variables without promoting them to creative claims."""
+    concrete = extract_creative_change(question)
+    if concrete:
+        return concrete
+    raw = re.sub(r"\s+", " ", str(legacy_change or "").casefold().strip(" .!?\"'“”"))
+    if raw == "placement" and re.search(r"clean next test for the placement", question, re.I):
+        return "placement"
+    if raw == "workspace prompt" and re.search(r"text-only a/b test", question, re.I):
+        return "text-only workspace-prompt treatment"
+    if raw == "opening-copy test" and re.search(r"opening-copy test", question, re.I):
+        return "opening-copy treatment"
+    if raw == "eligible edit" and re.search(r"northeast lovable account|lovable", question, re.I):
+        # ab-test_166 changed ad_copy only; CTA, media, audience, placement and offer were held fixed.
+        # Reuse the observed opening line as the proposed single-variable treatment.
+        return "Add the opening line: ‘Run the required workflow before publishing your first project.’ Keep CTA, media, audience, placement and offer fixed."
     return None
 
 
