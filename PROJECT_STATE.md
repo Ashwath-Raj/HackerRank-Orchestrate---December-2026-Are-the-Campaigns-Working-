@@ -1,10 +1,10 @@
 # CAMPAIGN LEDGER — Project State
 
-Updated: 2026-12-12T16:14:28Z
+Updated: 2026-12-12T17:00:00Z
 
 ## Current checkpoint
 
-- Stage: 5 — Candidate generation, deterministic allocation, and independent decision audit complete.
+- Stage: 6 — Creative media and experimentation analysis complete with unresolved cases recorded; Stage 7 final decision assembly, independent audit and output generation remains.
 - Working directory: the verified competition checkout at `/home/ashwathraj/Acadimics/3.Semister3/Hackthons/NO Certificate/Decmeber orchestator/hackerrank-orchestrate-december26`.
 - Branch: `main`.
 - Latest official baseline: `44cc3a7 chore: update dataset`; live `upstream/main` matches.
@@ -68,7 +68,7 @@ Updated: 2026-12-12T16:14:28Z
 
 ## Remaining project blockers
 
-- A/B comparisons and grounded creative recommendations are not implemented.
+- Final output serializer, full-run evaluator, usage report, archives, and trace export remain future tasks. Creative and comparison coverage is implemented; no performance keep/edit/create claims are emitted when comparative evidence is insufficient.
 - The competition output serializer, full-run evaluator, usage report, archives, and trace export remain future tasks. Do not generate or submit `output.csv` until those are implemented and reviewed.
 - Task 05.2 reclassified two unavailable no-spend decisions as verified no-feasible outcomes. Remaining conservative blockers: 14 pending effective caps, 44 ambiguous candidate evidence, 42 unavailable net-value economics.
 
@@ -97,3 +97,15 @@ Updated: 2026-12-12T16:14:28Z
 - The project-level personal repository contents endpoint and empty `git ls-remote origin` response confirm no conflicting commits/refs. Push permission remains unverified without a remote write. Do not push yet.
 - The direct contest challenge page could not be opened in the web tool. Official HackerRank event/help pages provided the current schedule; verify the challenge-specific upload slots/accepted formats before packaging or submission.
 - A prior turn created a separate organizer clone under `Documents/Codex`; it is left untouched. This intended checkout remains the only checkout used for the project work.
+
+## Task 06 — evidence-grounded creative and experimentation
+
+- Generated reports: `internal-artifacts/creative_inventory.md`, `creative_coverage.md`, `experiment_integrity.md`; machine-readable JSONL: `creative_inventory.jsonl`, `creative_observations.jsonl`, `creative_coverage.jsonl`, `experiment_integrity.jsonl`, `experiment_proposals.jsonl`, and `creative_recommendations.jsonl` (empty because no individual case met the verified recommendation evidence gate). All files are ignored internal artifacts. `python code/creative_main.py` reproduces them.
+- Inventory: 88/88 media files exist: 60 images and 28 videos; all were visually inspected. The video inspection uses 127 timestamped source-segment samples covering all 28 clips; 594 segment-metric rows were retained as evidence. Eleven assets need more specific retained visual notes, so the inventory flags them for further inspection. Of 221 ad rows, 213 have media paths and 8 do not.
+- All 210 AB rows and 98 comparisons were reviewed. Source arm IDs are retained; only explicitly stated control/treatment roles are mapped. Thirty comparisons meet a randomized design-candidate check; 68 remain descriptive or unresolved. No comparison is reported as causal, and repeated deliveries are not pooled. Case-specific temporal resolution covers 1,628 request/comparison associations and 3,488 delivery rows.
+- All 500 requests have applicability, contract, objective/secondary status, allocation and audit context. Request counts: creative recommendation 270; new creative 2; completed comparison 219; future experiment/test mention 222. Some categories overlap. No performance recommendation is published without a cutoff-valid, case-specific comparison and audited outcome evidence.
+- Fifty-six request-specific future test proposals: 3 feasible from documented minimum cost/sample/deadline terms (cases 50, 88, 138); 1 infeasible (case 459, standard readout one day late and accelerated option has insufficient unique users); 52 unresolved due incomplete source costs, fees, samples or timing. The proposals keep testing expenditure separate from rollout budget.
+- API configuration check found a configured Gemini key and model name in `.env`; credential values were not read or logged. AI Studio redirected to Google sign-in, leaving active model/project and RPM/TPM/RPD quota unverifiable. No Gemini calls were made; token usage is zero. No Gemini analysis is currently necessary to support deterministic decisions.
+- Candidate and safety reports rerun with unchanged totals: 500 audited, 400 PASS (398 funded and 2 verified no-feasible), 14 pending, 44 ambiguous, 42 unavailable; all budgets conserve. Full regression: 86 tests pass. `python -m compileall -q code` and `git diff --check` pass. No `output.csv` or push.
+- Remaining creative limitation: 11 visual observation records have a directly inspected asset but lack a specific retained note; 8 ads have no media path. Semantic language compatibility remains review-required whenever a language setting is present; ASCII is not treated as proof of language.
+- Next task: Final Decision Assembly, Independent Audit and Output Generation.
