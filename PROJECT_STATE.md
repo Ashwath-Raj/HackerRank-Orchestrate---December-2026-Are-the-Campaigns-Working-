@@ -1,6 +1,6 @@
 # CAMPAIGN LEDGER — Project State
 
-Updated: 2026-12-12T15:18:45Z
+Updated: 2026-12-12T15:37:05Z
 
 ## Current checkpoint
 
@@ -41,7 +41,7 @@ Updated: 2026-12-12T15:18:45Z
 
 - `internal-artifacts/metric_readiness.jsonl` and `metric_readiness.md` assess all 500 cases. Current results: 1 ready (case_433), 30 pending evidence, 52 missing economic input, 417 ambiguous; 499 blocked from reliable future optimization.
 - Primary result counts: 1 calculable, 30 pending, 52 unavailable for economic input, 417 ambiguous. Secondary results: 1 calculable/pass, 11 pending, 488 ambiguous because cohort aggregation is not supported.
-- 112 extra hard constraints extracted: 40 minimum outcome, 20 complete-block, 20 no-partial, 20 maximum bookings, 10 positive-net-value, and 2 zero-tolerance live-mode misroute gates. None of the 112 are marked passing in this stage: outcome minimums lack safe request-level aggregates, allocation restrictions need a candidate plan, and zero-misroute evidence is absent.
+- 112 extra hard constraints extracted: 40 minimum outcome, 20 complete-block, 20 no-partial, 20 maximum bookings, 10 positive-net-value, and 2 zero-tolerance live-mode misroute gates. At the request-level metric checkpoint, zero-misroute rules were not yet mapped; Task 05.1 found and evaluated matching candidate delivery evidence for both cases.
 - Net-value audit: 52 cases total; structured outcome value missing in 16, incentive cost missing in 42, explicit per-ad signed contribution terms in 6. Every net-value case remains blocked because at least one required economic value/basis is unresolved. Briefs have no numeric per-outcome contribution/incentive schedule.
 - Reported outcome/secondary rows are selected only via temporal resolvers. Cohort pooling is blocked without compatible measurement windows and disjointness evidence.
 - No Gemini API calls, optimizer, or final CSV generation.
@@ -51,25 +51,33 @@ Updated: 2026-12-12T15:18:45Z
 - The 417 request-level ambiguous cases all arise from pooling multiple delivery cohorts without disjointness/deduplication evidence. 408 also have ambiguous pooled secondary evidence; 9 have pending secondary evidence. No evidence supports treating this as a source contradiction. Candidate-level single-delivery evidence is evaluated independently.
 - Economic audit across 52 net-value requests: 36 have structured outcome value but no incentive (the value unit is not trustworthy); 10 have explicit incentive plus signed per-ad economics in cutoff-selected ad-limit terms; six have explicit request-level signed contribution terms but no incentive. The 10 candidate-level economic cases can proceed subject to all other constraints; the rest remain blocked.
 - Candidate model and engine are in `code/campaign_ledger/candidate_engine.py`; full data report generator is `code/candidate_main.py`. Internal deliverables: `internal-artifacts/readiness_diagnostic.md` and `internal-artifacts/candidate_coverage.md`.
-- Full run: 7,803 candidate combinations; 694 valid, 35 allocation-time, 98 ambiguous, 81 pending, 103 constraint-failed, 96 economically incomplete, 3,701 with no historical ad/scope evidence, 2,995 ineligible scopes. Counts describe combinations, not unique cases.
-- Optimizer returns 500 decisions: 252 allocated, 145 partial, 103 blocked. Budget conservation holds for every case. Independent audit states overall: 387 pass, 26 pending, 44 ambiguous, 43 unavailable. Among funded plans, 387 pass and 10 remain pending because selected secondary evidence is unavailable. The two zero-misroute cases are blocked with pending status; no partially verified plan is marked as passing.
+- Task 05 baseline: 7,803 candidate combinations; 694 valid, 35 allocation-time, 98 ambiguous, 81 pending, 103 constraint-failed, 96 economically incomplete, 3,701 with no historical ad/scope evidence, and 2,995 ineligible scopes. Counts describe combinations, not unique cases.
+- Task 05.1 rerun: 7,803 candidates; 695 valid, 35 allocation-time, 98 ambiguous, 77 pending, 106 failed, 96 economically incomplete, 3,701 with no historical evidence, and 2,995 ineligible. Optimizer returns 500 decisions: 253 allocated, 145 partial, 102 blocked. Budget conservation holds for every request. Final audit: 398 pass, 14 pending, 44 ambiguous, 44 unavailable, 0 failed. All 398 funded decisions audit PASS.
 - Allocator uses exact Decimal values, one placement per request due unproven cohort disjointness, confirmed historical rates with explicitly labeled linear forecasts, positive net-value economics, scope/ad caps and observed capacity. A/B test costs remain outside rollout allocation.
 - Validation: `PYTHONPATH=code python -m unittest discover -s code/tests -v` — 50 tests passed. `python -m compileall -q code` and `git diff --check` passed. No Gemini calls and no final output.csv generated.
 - Next task: Creative and Experimentation Engine.
+
+## Task 05.1 safety review
+
+- Inspected all ten funded decisions previously reported as audit-pending. Each selected `live_mode_misrouting_rate` source has numerator 0 and a positive denominator; the temporal resolver correctly returns `MEASURED_ZERO`. The audit incorrectly required only `CONFIRMED`. Updated it to accept measured-zero evidence and independently re-evaluate the threshold. All ten are now PASS with their original ad/scope and spend; no candidate switch was needed.
+- Independently examined zero-live-mode-misroute gates for case_382 and case_429. Same-delivery `live_mode_misrouting_rate` evidence is available at cutoff and measures zero. Typed mapping only applies when the hard-constraint source explicitly says live-mode misroutes. case_382 ad_107 also passes its separate 95/100 first-attempt floor and is funded for $140. case_429's ad_107 (93/100) and ad_108 (92/100) both fail its separate >=94% floor, so it remains unallocated even though both zero-misroute checks pass.
+- Safety report: `internal-artifacts/allocation_safety_review.md`; reproducible command: `PYTHONPATH=code python code/safety_review_main.py`.
+- The 14 pending, 44 ambiguous, and 44 unavailable final audits are all blocked with no allocation. The 14 pending cases lack effective scope/ad caps; the 44 ambiguous cases lack unambiguous candidate evidence (mostly unit compatibility); the 44 unavailable include 43 incomplete net-value cases and case_429 with no passing first-attempt candidate. No unavailable value is converted to zero.
+- Searched candidate alternatives per request. Of the 102 blocked cases, none has a feasible valid/allocation-time candidate. Pending/ambiguous alternatives do not invalidate a separate funded candidate: 398 funded decisions each have candidate-specific primary PASS, secondary PASS, evidence references, and independent audit PASS. Partial allocation remains distinct from audit status.
+- Tests: 54 passed. Full 500-case rerun, candidate and safety reports, compilation, and `git diff --check` passed. No Gemini calls, output.csv generation, or push.
 
 ## Remaining project blockers
 
 - A/B comparisons and grounded creative recommendations are not implemented.
 - The competition output serializer, full-run evaluator, usage report, archives, and trace export remain future tasks. Do not generate or submit `output.csv` until those are implemented and reviewed.
-- Zero-misroute restrictions lack a matching evidence source; cases carrying them remain pending at audit.
-- Ten funded plans have pending audit status because selected secondary evidence is unavailable. Two zero-misroute cases remain blocked with pending audit status because no matching evidence metric is supplied.
+- Fourteen blocked cases remain pending because effective scope/ad spending caps are unavailable. Forty-four cases remain blocked with ambiguous candidate evidence; 44 remain unavailable due incomplete economics or failed candidate thresholds.
 
 ## Current checkpoint fields
 
 - Last completed feature: candidate generation, deterministic allocation for all three objectives, and independent decision audit.
-- Latest feature commit: `ee24caa feat: add candidate allocation and independent audit`; prior feature commits include `5624579`, `c0feb0e`, and `dc16ee5`.
-- Latest tests: 50 passed; full 500-case run conserves every budget.
-- Current blockers: 103 requests have no viable candidate; 10 funded plans are not fully verified due missing selected secondary evidence. Creative/comparison analysis, serializer/evaluator, and submission artifacts remain.
+- Latest feature commits: `989ac50 fix: audit measured-zero campaign constraints`; `ee24caa feat: add candidate allocation and independent audit`.
+- Latest tests: 54 passed; full 500-case run conserves every budget.
+- Current blockers: 102 requests have no viable candidate; the 14 pending cases need effective scope/ad caps, the 44 ambiguous cases need compatible candidate evidence, and 43 net-value cases need complete economic inputs. Creative/comparison analysis, serializer/evaluator, and submission artifacts remain.
 - Gemini API usage: none.
 - Submission requirements remaining: creative/comparison analysis, output serializer, full-run evaluation/reports, trace export, archives, and final user review.
 

@@ -320,3 +320,49 @@ tool=Codex desktop
 model=GPT-6 (Codex runtime)
 Repo Root: /home/ashwathraj/Acadimics/3.Semister3/Hackthons/NO Certificate/Decmeber orchestator/hackerrank-orchestrate-december26
 Branch: main; Worktree: main; Parent Agent: none. No push.
+
+## 2026-12-12T15:24:22Z SESSION START
+
+tool=Codex desktop
+model=GPT-6 (Codex runtime)
+Repo Root: /home/ashwathraj/Acadimics/3.Semister3/Hackthons/NO Certificate/Decmeber orchestator/hackerrank-orchestrate-december26
+Branch: main
+Worktree: main
+Parent Agent: none
+
+## 2026-12-12T15:24:22Z Task 05.1 — Allocation safety review
+
+User Prompt:
+Summary: Review the ten funded decisions previously reported pending, audit all 500 decisions for unsafe pass-through and truthful status, resolve mandatory constraints only from matching evidence, search candidates individually, update project plan/state/log, rerun tests, stay on main, and do not generate output.csv or push.
+
+Agent Response Summary:
+The ten funded pending statuses were false: their cutoff-valid secondary reports are measured zeros with positive denominators, but the auditor accepted only `CONFIRMED`. Fixed measured-zero handling. Also found matching same-delivery `live_mode_misrouting_rate` reports for the two explicit zero-misroute gates; case_382 passes both independent checks and is now funded. case_429 remains blocked because both ads fail its separate first-attempt floor. Full audit: 398 pass, 14 pending, 44 ambiguous, 44 unavailable, 0 failed. All 398 funded allocations pass. 54 tests pass.
+
+Actions:
+- Read current root/code instructions, project plan/state, recent history, and latest log; verified `main` and the prior clean checkpoint.
+- Recomputed all candidates and decisions from the actual dataset and inspected report rows for the ten formerly pending funded cases. Their exact source reports are secondary-report_2110 (case_170), _1618 (case_258), _2197 (case_300), _1714 (case_353), _2242 (case_376), _2435 (case_386), _2447 (case_416), _1299 (case_525), _2326 (case_536), and _1348 (case_578). Each has numerator 0 and positive denominator; all are as-of-valid `MEASURED_ZERO`, not pending. All ten now audit PASS with original ad/scope/spend.
+- Implemented auditor acceptance of `MEASURED_ZERO` alongside `CONFIRMED`, with the existing independent secondary reevaluation enforcing the request threshold.
+- Investigated explicit zero-misroute constraints. Case_382 rows secondary-report_1182 (0/376) and _1183 (0/609); case_429 rows _1217 (0/318) and _1218 (0/435). Added a narrow typed mapping only for a source rule explicitly naming live-mode misroutes and matching same-delivery `live_mode_misrouting_rate`. case_382/ad_107 passes first-attempt 95/100 and is funded $140; case_429's first-attempt rates 93/100 and 92/100 fail the separate >=94% gate, so remains unallocated.
+- Added regressions for all ten corrected audits, case_382/case_429 hard-gate handling, and funded decisions remaining valid despite unrelated pending/ambiguous alternatives (including case_85's alternate pending secondary report).
+- Added reproducible `code/safety_review_main.py`; generated ignored `internal-artifacts/allocation_safety_review.md`. Re-ran `code/candidate_main.py`: 7,803 candidates; decisions 253 allocated, 145 partial, 102 blocked; audits 398 pass, 14 pending, 44 ambiguous, 44 unavailable. The 14 pending, 44 ambiguous, and 44 unavailable decisions are all unallocated. Every budget balances.
+- Full suite: 54 tests passed. `python -m compileall -q code`, both full-dataset reports, and `git diff --check` passed. No Gemini calls, output.csv generation, or push.
+- Updated `PROJECT_PLAN.md` and `PROJECT_STATE.md` with the final safety findings and remaining blockers.
+
+Context:
+tool=Codex desktop
+model=GPT-6 (Codex runtime)
+Repo Root: /home/ashwathraj/Acadimics/3.Semister3/Hackthons/NO Certificate/Decmeber orchestator/hackerrank-orchestrate-december26
+Branch: main; Worktree: main; Parent Agent: none. No push.
+
+## 2026-12-12T15:37:05Z Task 05.1 checkpoint committed
+
+Actions:
+- Committed the measured-zero audit correction, explicit typed live-mode misroute mapping, safety report generator, and regression coverage as `989ac50 fix: audit measured-zero campaign constraints` on `main`.
+- Updated the plan and state with the verified 500-case totals and remaining blockers. The report is reproducible with `PYTHONPATH=code python code/safety_review_main.py` and remains under ignored `internal-artifacts/`.
+- Final verification: 54 tests passed; 500 decisions audited; all 398 funded decisions PASS; budget conservation holds; no output.csv or push.
+
+Context:
+tool=Codex desktop
+model=GPT-6 (Codex runtime)
+Repo Root: /home/ashwathraj/Acadimics/3.Semister3/Hackthons/NO Certificate/Decmeber orchestator/hackerrank-orchestrate-december26
+Branch: main; Worktree: main; Parent Agent: none. Feature commit: `989ac50`; no push.
