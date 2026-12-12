@@ -159,7 +159,9 @@ def main() -> int:
             definitions = c.primary_result.measurement_definitions if c.primary_result else ()
             definition_text = " | ".join(definitions).replace("|", "/") or "no selected definition"
             outcome_refs = ", ".join(x for x in (c.primary_result.evidence_references if c.primary_result else ()) if x.startswith("outcome:")) or "no selected report ref"
-            status_rows.append(f"{c.ad_id}/{c.scope_id}: {c.status.value}; deliveries={','.join(c.historical_delivery_ids)}; {outcome_refs}; definition={definition_text}")
+            primary_status = c.primary_result.status.value if c.primary_result else "unavailable"
+            secondary_status = c.secondary_result.status.value if c.secondary_result else "unavailable"
+            status_rows.append(f"{c.ad_id}/{c.scope_id}: candidate={c.status.value}, primary={primary_status}, secondary={secondary_status}; deliveries={','.join(c.historical_delivery_ids)}; {outcome_refs}; definition={definition_text}")
         statuses = "; ".join(status_rows) or "no cutoff-visible eligible delivery"
         constraint_set = {
             f"{c.secondary_result.metric} {c.secondary_result.operator} {c.secondary_result.threshold}: {c.secondary_result.status.value}"
