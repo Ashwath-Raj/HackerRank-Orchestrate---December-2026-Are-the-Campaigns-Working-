@@ -1,10 +1,10 @@
 # CAMPAIGN LEDGER — Project State
 
-Updated: 2026-12-12T14:49:18Z
+Updated: 2026-12-12T15:18:45Z
 
 ## Current checkpoint
 
-- Stage: 4 — Campaign contracts, objective metrics, and constraint readiness complete.
+- Stage: 5 — Candidate generation, deterministic allocation, and independent decision audit complete.
 - Working directory: the verified competition checkout at `/home/ashwathraj/Acadimics/3.Semister3/Hackthons/NO Certificate/Decmeber orchestator/hackerrank-orchestrate-december26`.
 - Branch: `main`.
 - Latest official baseline: `44cc3a7 chore: update dataset`; live `upstream/main` matches.
@@ -17,7 +17,7 @@ Updated: 2026-12-12T14:49:18Z
 
 - Checkout A is the canonical working directory. Checkout B's dataset inventory and all 131 SHA-256 hashes match; Checkout B was not modified.
 - Organizer requirements and output contract are documented in `README.md`, `AGENTS.md`, `problem_statement.md`, `SUBMISSION.md`, `agent_trace_instructions.md`, and `dataset/output_json.md`.
-- The optimizer, evaluator, and campaign decision generation remain unimplemented; code now covers typed ingestion, temporal evidence resolution, contracts, objective metrics, and constraint readiness.
+- The serializer/evaluator and final output generation remain unimplemented; typed ingestion, temporal evidence resolution, contracts, metrics, candidates, optimizer, and audit are implemented.
 - Six evidence models preserve immutable source-row provenance and validated typed fields. Temporal resolvers apply publication/delivery cutoffs, settlement state, report authority/supersession, and effective capacity dates.
 - Data inventory and requirement mapping are in `PROJECT_PLAN.md`.
 - Scored output requires 500 rows and the exact eight-column CSV contract. Output artifacts must be generated, not hand-patched.
@@ -46,18 +46,32 @@ Updated: 2026-12-12T14:49:18Z
 - Reported outcome/secondary rows are selected only via temporal resolvers. Cohort pooling is blocked without compatible measurement windows and disjointness evidence.
 - No Gemini API calls, optimizer, or final CSV generation.
 
-## Next exact task
+## Task 05 checkpoint
 
-Implement Candidate Generation and the Deterministic Allocation Optimizer. Respect each case readiness assessment and never treat pending, ambiguous, unavailable, or unresolved constraints as passing.
+- The 417 request-level ambiguous cases all arise from pooling multiple delivery cohorts without disjointness/deduplication evidence. 408 also have ambiguous pooled secondary evidence; 9 have pending secondary evidence. No evidence supports treating this as a source contradiction. Candidate-level single-delivery evidence is evaluated independently.
+- Economic audit across 52 net-value requests: 36 have structured outcome value but no incentive (the value unit is not trustworthy); 10 have explicit incentive plus signed per-ad economics in cutoff-selected ad-limit terms; six have explicit request-level signed contribution terms but no incentive. The 10 candidate-level economic cases can proceed subject to all other constraints; the rest remain blocked.
+- Candidate model and engine are in `code/campaign_ledger/candidate_engine.py`; full data report generator is `code/candidate_main.py`. Internal deliverables: `internal-artifacts/readiness_diagnostic.md` and `internal-artifacts/candidate_coverage.md`.
+- Full run: 7,803 candidate combinations; 694 valid, 35 allocation-time, 98 ambiguous, 81 pending, 103 constraint-failed, 96 economically incomplete, 3,701 with no historical ad/scope evidence, 2,995 ineligible scopes. Counts describe combinations, not unique cases.
+- Optimizer returns 500 decisions: 252 allocated, 145 partial, 103 blocked. Budget conservation holds for every case. Independent audit states overall: 387 pass, 26 pending, 44 ambiguous, 43 unavailable. Among funded plans, 387 pass and 10 remain pending because selected secondary evidence is unavailable. The two zero-misroute cases are blocked with pending status; no partially verified plan is marked as passing.
+- Allocator uses exact Decimal values, one placement per request due unproven cohort disjointness, confirmed historical rates with explicitly labeled linear forecasts, positive net-value economics, scope/ad caps and observed capacity. A/B test costs remain outside rollout allocation.
+- Validation: `PYTHONPATH=code python -m unittest discover -s code/tests -v` — 50 tests passed. `python -m compileall -q code` and `git diff --check` passed. No Gemini calls and no final output.csv generated.
+- Next task: Creative and Experimentation Engine.
+
+## Remaining project blockers
+
+- A/B comparisons and grounded creative recommendations are not implemented.
+- The competition output serializer, full-run evaluator, usage report, archives, and trace export remain future tasks. Do not generate or submit `output.csv` until those are implemented and reviewed.
+- Zero-misroute restrictions lack a matching evidence source; cases carrying them remain pending at audit.
+- Ten funded plans have pending audit status because selected secondary evidence is unavailable. Two zero-misroute cases remain blocked with pending audit status because no matching evidence metric is supplied.
 
 ## Current checkpoint fields
 
-- Last completed feature: deterministic contract compilation, primary objective metric paths, secondary/additional constraint results, and independent 500-case readiness assessment layered on typed ingestion and temporal evidence resolution.
-- Latest feature commits: `5624579` (metrics and constraints); `c0feb0e` (contract rule extraction correction).
-- Latest tests: 45 passed; dataset validation reports all inputs, relationships, and media paths valid.
-- Current blocker: 499 requests have unresolved calculation readiness. Cohort overlap prevents safe aggregation for most cases; all net-value cases lack a required economic value or incentive basis; additional hard constraints need compatible evidence or an allocation plan.
+- Last completed feature: candidate generation, deterministic allocation for all three objectives, and independent decision audit.
+- Latest feature commits: task 05 changes are being prepared on `main`; prior feature commits include `5624579`, `c0feb0e`, and `dc16ee5`.
+- Latest tests: 50 passed; full 500-case run conserves every budget.
+- Current blockers: 103 requests have no viable candidate; 10 funded plans are not fully verified due missing selected secondary evidence. Creative/comparison analysis, serializer/evaluator, and submission artifacts remain.
 - Gemini API usage: none.
-- Submission requirements remaining: deterministic candidate allocation, creative/comparison analysis, auditor/serializer, full-run evaluation/reports, trace export, archives, and final user review.
+- Submission requirements remaining: creative/comparison analysis, output serializer, full-run evaluation/reports, trace export, archives, and final user review.
 
 ## Open issues
 

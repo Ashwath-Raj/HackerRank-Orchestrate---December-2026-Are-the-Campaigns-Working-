@@ -87,6 +87,7 @@ class SourceType(str, Enum):
     REQUEST_FIELD = "request_field"
     REQUEST_QUESTION = "request_question"
     CAMPAIGN_BRIEF = "campaign_brief"
+    EVIDENCE_RECORD = "evidence_record"
 
 
 @dataclass(frozen=True, slots=True)

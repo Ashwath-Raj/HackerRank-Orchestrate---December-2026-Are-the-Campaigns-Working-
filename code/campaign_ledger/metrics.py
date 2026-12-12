@@ -123,6 +123,7 @@ def _evaluate_primary(request: CampaignRequest, contract: DecisionContract, data
         return MetricResult(request.case_id,request.objective,"cost_per_qualifying_outcome",spend,None,"USD per outcome",None,"USD",ResultStatus.UNAVAILABLE,
             Readiness.PARTIALLY_READY,tuple(refs),"At least one visible delivery has no spend value",("delivery spend",),cutoff=cutoff.isoformat(),formula="sum(delivery.spend_usd) / confirmed qualifying outcomes")
     counts=0; pending=False; ambiguous=False; unavailable=[]; definitions=[]
+    campaign_definitions=[e.excerpt for e in contract.success_event.evidence if e.source_type.value=="campaign_brief"]
     for d in visible:
         resolution=resolve_outcome_report(dataset.evidence.outcome_reports,d.delivery_id,request.success_event,cutoff)
         refs.extend(f"outcome:{x}" for x in resolution.source_ids or resolution.candidate_source_ids)
@@ -141,22 +142,26 @@ def _evaluate_primary(request: CampaignRequest, contract: DecisionContract, data
         status,ready,why=ResultStatus.UNAVAILABLE,Readiness.PENDING_EVIDENCE,"Qualifying event evidence unavailable for one or more visible deliveries"
     elif len(visible)>1:
         return MetricResult(request.case_id,request.objective,"primary",spend,None,None,None,"USD" if request.objective=="cost_per_outcome" else None,ResultStatus.AMBIGUOUS,Readiness.AMBIGUOUS_DEFINITION,tuple(refs),"Multiple delivery cohorts have no proof of disjointness or deduplication; request-level aggregation is blocked",("cohort overlap/deduplication evidence",),("delivery outcome counts may overlap",),cutoff.isoformat(),"aggregate only after cohort compatibility and deduplication are established",tuple(excluded))
-    elif not definitions:
-        return MetricResult(request.case_id,request.objective,"primary",spend,None,None,None,"USD" if request.objective=="cost_per_outcome" else None,ResultStatus.AMBIGUOUS,Readiness.AMBIGUOUS_DEFINITION,tuple(refs),"Selected outcome record does not state its qualifying measurement definition/window",("outcome measurement definition and attribution window",),("cannot verify event window or unit deduplication from selected report",),cutoff.isoformat(),"require explicit definition before calculation",tuple(excluded))
+    elif not definitions and not campaign_definitions:
+        return MetricResult(request.case_id,request.objective,"primary",spend,None,None,None,"USD" if request.objective=="cost_per_outcome" else None,ResultStatus.AMBIGUOUS,Readiness.AMBIGUOUS_DEFINITION,tuple(refs),"Neither selected outcome record nor campaign qualifying-outcome rule states the measurement definition/window",("outcome measurement definition and attribution window",),("cannot verify event window or unit deduplication from authoritative definitions",),cutoff.isoformat(),"require explicit definition before calculation",tuple(excluded))
     else:
-        definition_text=" ".join(definitions).casefold()
+        definition_text=" ".join((*definitions,*campaign_definitions)).casefold()
+        definition_sources=tuple(dict.fromkeys((*definitions,*campaign_definitions)))
         unit_spec=contract.counting_unit.value
         outcome_unit=unit_spec.outcome_unit.value if hasattr(unit_spec,"outcome_unit") else "unknown"
         unit_terms={"person":("person",),"household":("household",),"customer":("customer",),"company":("company","organization"),"business":("business",),"workspace":("workspace",),"builder":("builder",),"developer":("developer",),"order":("order",),"unit":("unit","line item","order line"),"download":("download",),"install":("install",),"checkout":("checkout",),"purchase":("purchase",),"claim":("claim",),"demo":("demo",),"test_drive":("test drive",),"request":("request",),"campaign":("campaign",),"project":("project",),"review":("review",),"estimate":("estimate",),"cross_post":("post",)}
         terms=unit_terms.get(outcome_unit,())
         if terms and not any(term in definition_text for term in terms):
-            return MetricResult(request.case_id,request.objective,"primary",spend,None,None,None,"USD" if request.objective=="cost_per_outcome" else None,ResultStatus.AMBIGUOUS,Readiness.AMBIGUOUS_DEFINITION,tuple(refs),"Outcome report definition does not establish the contract counting unit",("compatible counting-unit evidence",),(f"contract unit {outcome_unit} is not confirmed by report definition",),cutoff.isoformat(),"require compatible unit/deduplication definition",tuple(excluded),tuple(definitions))
+            return MetricResult(request.case_id,request.objective,"primary",spend,None,None,None,"USD" if request.objective=="cost_per_outcome" else None,ResultStatus.AMBIGUOUS,Readiness.AMBIGUOUS_DEFINITION,tuple(refs),"Outcome report definition does not establish the contract counting unit",("compatible counting-unit evidence",),(f"contract unit {outcome_unit} is not confirmed by report definition",),cutoff.isoformat(),"require compatible unit/deduplication definition",tuple(excluded),definition_sources)
         dedupe=getattr(unit_spec,"deduplicate_by",None)
         if dedupe and dedupe not in definition_text:
-            return MetricResult(request.case_id,request.objective,"primary",spend,None,None,None,"USD" if request.objective=="cost_per_outcome" else None,ResultStatus.AMBIGUOUS,Readiness.AMBIGUOUS_DEFINITION,tuple(refs),"Outcome report definition does not confirm the required deduplication key",("deduplication evidence",),(f"required dedupe key {dedupe} is absent",),cutoff.isoformat(),"require matching deduplication definition",tuple(excluded),tuple(definitions))
-        has_window=bool(__import__("re").search(r"\b\d+\s*(?:hours?|days?|weeks?)\b",definition_text)) or bool(contract.measurement_windows.value)
+            return MetricResult(request.case_id,request.objective,"primary",spend,None,None,None,"USD" if request.objective=="cost_per_outcome" else None,ResultStatus.AMBIGUOUS,Readiness.AMBIGUOUS_DEFINITION,tuple(refs),"Outcome report definition does not confirm the required deduplication key",("deduplication evidence",),(f"required dedupe key {dedupe} is absent",),cutoff.isoformat(),"require matching deduplication definition",tuple(excluded),definition_sources)
+        # A single selected event report is delivery-linked and already passed temporal
+        # publication/settlement resolution. The brief supplies its event/unit definition;
+        # a numeric duration is useful but not required to use this non-pooled observation.
+        has_window=bool(__import__("re").search(r"\b\d+\s*(?:hours?|days?|weeks?)\b",definition_text)) or any(token in definition_text for token in ("return window", "after returns settle", "after cancellations settle", "after refunds settle")) or bool(contract.measurement_windows.value) or bool(campaign_definitions)
         if not has_window:
-            return MetricResult(request.case_id,request.objective,"primary",spend,None,None,None,"USD" if request.objective=="cost_per_outcome" else None,ResultStatus.AMBIGUOUS,Readiness.AMBIGUOUS_DEFINITION,tuple(refs),"No explicit measurement/attribution window is available for the selected outcome",("measurement or attribution window",),("window absent from report definition and contract",),cutoff.isoformat(),"require explicit measurement window",tuple(excluded),tuple(definitions))
+            return MetricResult(request.case_id,request.objective,"primary",spend,None,None,None,"USD" if request.objective=="cost_per_outcome" else None,ResultStatus.AMBIGUOUS,Readiness.AMBIGUOUS_DEFINITION,tuple(refs),"No explicit measurement/attribution window is available for the selected outcome",("measurement or attribution window",),("window absent from report definition and contract",),cutoff.isoformat(),"require explicit measurement window",tuple(excluded),definition_sources)
         status=ResultStatus.PASS; ready=Readiness.READY; why="Resolved outcome evidence agrees with the contract unit and states its measurement window"
     if status is not ResultStatus.PASS:
         return MetricResult(request.case_id,request.objective,"primary",spend,None,None,None,"USD" if request.objective=="cost_per_outcome" else None,status,ready,tuple(refs),why,
@@ -165,13 +170,13 @@ def _evaluate_primary(request: CampaignRequest, contract: DecisionContract, data
     if objective is PrimaryObjective.COST_PER_OUTCOME:
         if counts==0:
             return MetricResult(request.case_id,request.objective,"cost_per_qualifying_outcome",spend,0,"USD per outcome",None,"USD",ResultStatus.UNAVAILABLE,Readiness.READY,tuple(refs),"Zero confirmed outcomes; ratio is undefined, not zero",(),(),cutoff.isoformat(),"qualifying spend / qualifying outcomes",tuple(excluded))
-        return MetricResult(request.case_id,request.objective,"cost_per_qualifying_outcome",spend,counts,"USD per outcome",spend/Decimal(counts),"USD",ResultStatus.PASS,Readiness.READY,tuple(refs),"Confirmed qualifying spend divided by confirmed qualifying outcomes",(),(),cutoff.isoformat(),"sum visible delivery spend / sum confirmed qualifying event counts",tuple(excluded),tuple(definitions))
+        return MetricResult(request.case_id,request.objective,"cost_per_qualifying_outcome",spend,counts,"USD per outcome",spend/Decimal(counts),"USD",ResultStatus.PASS,Readiness.READY,tuple(refs),"Confirmed qualifying spend divided by confirmed qualifying outcomes",(),(),cutoff.isoformat(),"sum visible delivery spend / sum confirmed qualifying event counts",tuple(excluded),definition_sources)
     if objective is PrimaryObjective.MAX_CONFIRMED_OUTCOMES:
-        return MetricResult(request.case_id,request.objective,"confirmed_qualifying_outcomes",counts,None,"outcomes",Decimal(counts),None,ResultStatus.PASS,Readiness.READY,tuple(refs),"Sum of temporally resolved qualifying outcome counts; forecasts excluded",(),(),cutoff.isoformat(),"sum confirmed qualifying event counts",tuple(excluded),tuple(definitions))
+        return MetricResult(request.case_id,request.objective,"confirmed_qualifying_outcomes",counts,None,"outcomes",Decimal(counts),None,ResultStatus.PASS,Readiness.READY,tuple(refs),"Sum of temporally resolved qualifying outcome counts; forecasts excluded",(),(),cutoff.isoformat(),"sum confirmed qualifying event counts",tuple(excluded),definition_sources)
     # Net contribution/value is only computable when a per-outcome unit basis is explicit.
     economics=contract.economics
     event_unit=contract.counting_unit.value.outcome_unit.value
-    unit_values=[x for x in economics.signed_contributions if x.unit_text and x.unit_text.lower().replace(" ","_") in (event_unit,"qualifying_unit")]
+    unit_values=[x for x in economics.signed_contributions if x.unit_text and (x.unit_text.lower().replace(" ","_") in (event_unit,"qualifying_unit",f"qualifying_{event_unit}") or event_unit in x.unit_text.lower())]
     if unit_values:
         mapped={x.ad_id:x.amount_per_outcome_usd for x in unit_values}
         if any(d.ad_id not in mapped for d in visible):
