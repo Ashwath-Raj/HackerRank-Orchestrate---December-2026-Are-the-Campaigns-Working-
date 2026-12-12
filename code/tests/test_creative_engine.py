@@ -21,7 +21,7 @@ class CreativeEngineTests(unittest.TestCase):
 
     def test_randomized_two_arm_single_change_is_only_candidate(self):
         status, reasons = assess_comparison(self.rows, self.deliveries)
-        self.assertEqual(status, "causal_design_candidate")
+        self.assertEqual(status, "randomized_design_candidate")
         self.assertEqual(reasons, ())
 
     def test_missing_delivery_is_unresolved(self):

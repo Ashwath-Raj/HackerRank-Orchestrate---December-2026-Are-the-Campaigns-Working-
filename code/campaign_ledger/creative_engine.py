@@ -87,8 +87,19 @@ def assess_comparison(rows: Sequence[Mapping[str, object]], deliveries: Mapping[
     repeated = any(sum(str(r["arm_id"]) == arm for r in rows) > 1 for arm in arms)
     if repeated:
         reasons.append("multiple deliveries in an arm require explicit compatible cohorts before aggregation")
-    status = "causal_design_candidate" if randomized and not reasons else "descriptive_or_unresolved"
+    status = "randomized_design_candidate" if randomized and not reasons else "descriptive_or_unresolved"
     return status, tuple(reasons)
+
+
+def compare_ad_payloads(arms: Mapping[str, Sequence[Mapping[str, object]]]) -> tuple[str, ...]:
+    """List actual ad-catalog fields that differ across arms; no change is inferred from arm order."""
+    fields = ("ad_copy", "cta", "media_paths")
+    changes = []
+    for field in fields:
+        values = {str(row.get(field) or "") for rows in arms.values() for row in rows}
+        if len(values) > 1:
+            changes.append(field)
+    return tuple(changes)
 
 
 def language_compatibility(copy_text: str | None, audience_language: str | None) -> str:
