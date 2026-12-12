@@ -11,7 +11,19 @@ from pathlib import Path
 from types import MappingProxyType
 from typing import Iterable, Mapping
 
-from .domain import CampaignBrief, CampaignRequest, Dataset
+from .domain import (
+    ABTest,
+    AdLimit,
+    CampaignBrief,
+    CampaignRequest,
+    Dataset,
+    Delivery,
+    EvidenceCatalog,
+    OutcomeReport,
+    SecondaryReport,
+    SourceProvenance,
+    VideoSegmentMetric,
+)
 
 
 REQUEST_COLUMNS = (
@@ -133,6 +145,136 @@ def load_sqlite_tables(dataset_dir: Path) -> Mapping[str, tuple[Mapping[str, obj
     return MappingProxyType(tables)
 
 
+def _source(table: str, row: Mapping[str, object]) -> SourceProvenance:
+    source_id_column = {
+        "delivery_report": "delivery_id",
+        "outcome_reports": "report_id",
+        "secondary_reports": "report_id",
+        "ad_limits": "limit_id",
+        "ab_tests": "comparison_id",
+        "video_segment_metrics": "segment_report_id",
+    }[table]
+    source_id = str(row[source_id_column])
+    if table == "ab_tests":
+        source_id = f"{row['comparison_id']}/{row['arm_id']}/{row['delivery_id']}"
+    return SourceProvenance(
+        database=f"{table}.sqlite",
+        table=table,
+        source_id=source_id,
+        original_row=MappingProxyType(dict(row)),
+    )
+
+
+def _field_date(row: Mapping[str, object], field: str, table: str, *, optional: bool = False) -> date | None:
+    value = row[field]
+    if value is None and optional:
+        return None
+    if not isinstance(value, str):
+        raise DatasetError(f"{table}.{field}: expected ISO date, got {value!r}")
+    return _date(value, field, _source(table, row).source_id, optional=optional)
+
+
+def _field_int(row: Mapping[str, object], field: str, table: str, *, optional: bool = True) -> int | None:
+    value = row[field]
+    if value is None and optional:
+        return None
+    if isinstance(value, bool):
+        raise DatasetError(f"{table}.{field}: boolean is not a valid count")
+    try:
+        parsed = int(value)  # SQLite may return either integers or integer strings.
+    except (TypeError, ValueError, OverflowError) as exc:
+        raise DatasetError(f"{table}.{field}: invalid integer {value!r}") from exc
+    if str(parsed) != str(value).strip() and not isinstance(value, int):
+        raise DatasetError(f"{table}.{field}: non-integral value {value!r}")
+    if parsed < 0:
+        raise DatasetError(f"{table}.{field}: count must not be negative")
+    return parsed
+
+
+def _field_money(row: Mapping[str, object], field: str, table: str, *, optional: bool = True) -> Decimal | None:
+    value = row[field]
+    if value is None and optional:
+        return None
+    try:
+        parsed = Decimal(str(value))
+    except InvalidOperation as exc:
+        raise DatasetError(f"{table}.{field}: invalid amount {value!r}") from exc
+    if not parsed.is_finite() or parsed < 0:
+        raise DatasetError(f"{table}.{field}: amount must be finite and nonnegative")
+    return parsed
+
+
+def load_evidence_models(tables: Mapping[str, tuple[Mapping[str, object], ...]]) -> EvidenceCatalog:
+    """Normalize database rows into typed evidence while retaining immutable source rows."""
+    deliveries = tuple(Delivery(
+        delivery_id=str(r["delivery_id"]), scope_id=str(r["scope_id"]),
+        delivery_date=_field_date(r, "delivery_date", "delivery_report"),  # type: ignore[arg-type]
+        impressions=_field_int(r, "impressions", "delivery_report"),
+        clicks=_field_int(r, "clicks", "delivery_report"),
+        interactions=_field_int(r, "interactions", "delivery_report"),
+        video_starts=_field_int(r, "video_starts", "delivery_report"),
+        spend_usd=_field_money(r, "spend_usd", "delivery_report"), ad_id=str(r["ad_id"]),
+        provenance=_source("delivery_report", r),
+    ) for r in tables["delivery_report"])
+    outcome_reports = tuple(OutcomeReport(
+        report_id=str(r["report_id"]), delivery_id=str(r["delivery_id"]),
+        event=str(r["event"]), stage=str(r["stage"]),
+        count=_field_int(r, "count", "outcome_reports"),
+        reported_on=_field_date(r, "reported_on", "outcome_reports"),  # type: ignore[arg-type]
+        settles_on=_field_date(r, "settles_on", "outcome_reports", optional=True),
+        measurement_definition=(str(r["measurement_definition"]) if r["measurement_definition"] is not None else None),
+        provenance=_source("outcome_reports", r),
+    ) for r in tables["outcome_reports"])
+    secondary_reports = tuple(SecondaryReport(
+        report_id=str(r["report_id"]), delivery_id=str(r["delivery_id"]), metric=str(r["metric"]),
+        numerator=_field_int(r, "numerator", "secondary_reports"),
+        denominator=_field_int(r, "denominator", "secondary_reports"),
+        window_days=_field_int(r, "window_days", "secondary_reports"),
+        reported_on=_field_date(r, "reported_on", "secondary_reports"),  # type: ignore[arg-type]
+        settles_on=_field_date(r, "settles_on", "secondary_reports", optional=True),
+        provenance=_source("secondary_reports", r),
+    ) for r in tables["secondary_reports"])
+    ad_limits = tuple(AdLimit(
+        limit_id=str(r["limit_id"]), scope_id=str(r["scope_id"]), ad_id=str(r["ad_id"]),
+        max_spend_usd=_field_money(r, "max_spend_usd", "ad_limits"),
+        remaining_capacity=_field_int(r, "remaining_capacity", "ad_limits"),
+        effective_on=_field_date(r, "effective_on", "ad_limits"),  # type: ignore[arg-type]
+        reported_on=_field_date(r, "reported_on", "ad_limits"),  # type: ignore[arg-type]
+        reason=(str(r["reason"]) if r["reason"] is not None else None),
+        provenance=_source("ad_limits", r),
+    ) for r in tables["ad_limits"])
+    ab_tests = tuple(ABTest(
+        comparison_id=str(r["comparison_id"]), arm_id=str(r["arm_id"]), delivery_id=str(r["delivery_id"]),
+        assignment_method=(str(r["assignment_method"]) if r["assignment_method"] is not None else None),
+        changed_element=(str(r["changed_element"]) if r["changed_element"] is not None else None),
+        held_fixed=(str(r["held_fixed"]) if r["held_fixed"] is not None else None),
+        reported_on=_field_date(r, "reported_on", "ab_tests"),  # type: ignore[arg-type]
+        provenance=_source("ab_tests", r),
+    ) for r in tables["ab_tests"])
+    video_metrics = tuple(VideoSegmentMetric(
+        segment_report_id=str(r["segment_report_id"]), delivery_id=str(r["delivery_id"]),
+        segment_start_ms=_field_int(r, "segment_start_ms", "video_segment_metrics", optional=False),  # type: ignore[arg-type]
+        segment_end_ms=_field_int(r, "segment_end_ms", "video_segment_metrics", optional=False),  # type: ignore[arg-type]
+        playbacks_at_start=_field_int(r, "playbacks_at_start", "video_segment_metrics"),
+        playbacks_at_end=_field_int(r, "playbacks_at_end", "video_segment_metrics"),
+        cta_clicks=_field_int(r, "cta_clicks", "video_segment_metrics"),
+        reported_on=_field_date(r, "reported_on", "video_segment_metrics"),  # type: ignore[arg-type]
+        provenance=_source("video_segment_metrics", r),
+    ) for r in tables["video_segment_metrics"])
+    for records, key, table in (
+        (outcome_reports, "report_id", "outcome_reports"),
+        (secondary_reports, "report_id", "secondary_reports"),
+        (ad_limits, "limit_id", "ad_limits"),
+        (video_metrics, "segment_report_id", "video_segment_metrics"),
+    ):
+        _unique_ids(({key: getattr(record, key)} for record in records), key, table)
+    if len({(r.comparison_id, r.arm_id, r.delivery_id) for r in ab_tests}) != len(ab_tests):
+        raise DatasetError("ab_tests: duplicate comparison/arm/delivery assignment")
+    if len({r.delivery_id for r in deliveries}) != len(deliveries):
+        raise DatasetError("delivery_report: duplicate delivery_id")
+    return EvidenceCatalog(deliveries, outcome_reports, secondary_reports, ad_limits, ab_tests, video_metrics)
+
+
 def _unique_ids(rows: Iterable[Mapping[str, object]], key: str, table: str) -> set[str]:
     identifiers = [str(row[key]) for row in rows]
     if len(identifiers) != len(set(identifiers)):
@@ -206,7 +348,8 @@ def load_dataset(dataset_dir: Path) -> Dataset:
     sample_requests = load_requests(dataset_dir / "sample_marketing_requests.csv")
     briefs = load_briefs(dataset_dir / "campaign_briefs")
     tables = load_sqlite_tables(dataset_dir)
-    dataset = Dataset(requests, sample_requests, briefs, tables)
+    evidence = load_evidence_models(tables)
+    dataset = Dataset(requests, sample_requests, briefs, tables, evidence)
     validate_relationships(dataset)
     validate_media_references(dataset, dataset_dir)
     return dataset
