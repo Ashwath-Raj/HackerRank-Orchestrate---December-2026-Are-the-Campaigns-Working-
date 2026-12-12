@@ -8,8 +8,8 @@ from enum import Enum
 from types import MappingProxyType
 from typing import Iterable
 
-from .contracts import AllocationRestrictions, DecisionContract, RuleEvidence, SignedContribution, SourceType
-from .domain import CampaignRequest, Dataset
+from .contracts import AllocationRestrictions, DecisionContract, HardConstraint, RuleEvidence, SignedContribution, SourceType
+from .domain import CampaignRequest, Dataset, Delivery
 from .metrics import CaseAssessment, ConstraintResult, MetricResult, Readiness, ResultStatus, evaluate_case
 from .temporal import EvidenceStatus, resolve_ad_limit, resolve_delivery, resolve_outcome_report, resolve_secondary_report
 
@@ -207,6 +207,54 @@ def _candidate_result_status(result: CaseAssessment, contract: DecisionContract,
     return CandidateStatus.ALLOCATION_TIME if special else CandidateStatus.VALID, ()
 
 
+def _zero_tolerance_result(
+    request: CampaignRequest,
+    hard_constraint: HardConstraint,
+    delivery: Delivery,
+    dataset: Dataset,
+) -> ConstraintResult:
+    """Map only the explicit live-mode misroute rule to its matching report metric."""
+    excerpt = hard_constraint.evidence.excerpt.casefold()
+    if hard_constraint.kind != "zero_tolerance" or "live-mode misroutes" not in excerpt:
+        return ConstraintResult(
+            hard_constraint.evidence.rule_id, hard_constraint.kind, hard_constraint.kind,
+            "==", 0, None, ResultStatus.UNAVAILABLE, (hard_constraint.evidence.source_ref,),
+            ("typed evidence metric mapping",),
+            "No evidence metric mapping is supported for this zero-tolerance rule",
+            request.as_of.isoformat(),
+        )
+    metric = "live_mode_misrouting_rate"
+    resolution = resolve_secondary_report(dataset.evidence.secondary_reports, delivery.delivery_id, metric, request.as_of)
+    refs = tuple(f"secondary:{x}" for x in (resolution.source_ids or resolution.candidate_source_ids)) + (hard_constraint.evidence.source_ref,)
+    refs += tuple(f"rejected:{x.source_id}:{x.reason}" for x in resolution.rejected)
+    if resolution.status is EvidenceStatus.AMBIGUOUS:
+        status, actual, missing = ResultStatus.AMBIGUOUS, None, ()
+        explanation = resolution.ambiguity or "Conflicting live-mode misroute reports"
+    elif resolution.status is EvidenceStatus.PENDING:
+        status, actual, missing = ResultStatus.PENDING, None, ()
+        explanation = "Live-mode misroute measurement is pending at the request cutoff"
+    elif resolution.status is EvidenceStatus.UNAVAILABLE:
+        status, actual, missing = ResultStatus.UNAVAILABLE, None, ("cutoff-valid live_mode_misrouting_rate",)
+        explanation = "No cutoff-valid live-mode misroute measurement is available"
+    else:
+        report = resolution.records[0]
+        if report.numerator is None or report.denominator is None or report.denominator <= 0:
+            status, actual, missing = ResultStatus.UNAVAILABLE, None, ("positive-denominator misroute count",)
+            explanation = "Live-mode misroute count has no valid denominator"
+        else:
+            actual = Decimal(report.numerator)
+            status = ResultStatus.PASS if report.numerator == 0 else ResultStatus.FAIL
+            missing = ()
+            explanation = "Applied the explicit zero live-mode misroutes gate to the cutoff-selected live_mode_misrouting_rate report"
+    record = resolution.records[0] if len(resolution.records) == 1 else None
+    return ConstraintResult(
+        hard_constraint.evidence.rule_id, hard_constraint.kind, metric, "==", 0, actual,
+        status, refs, missing, explanation, request.as_of.isoformat(),
+        record.numerator if record else None, record.denominator if record else None,
+        record.window_days if record else None,
+    )
+
+
 def generate_candidates(
     requests: Iterable[CampaignRequest],
     contracts: Iterable[DecisionContract],
@@ -303,6 +351,11 @@ def generate_candidates(
 
                 view = _view_for_candidate(dataset, scope, delivery, request.secondary_metric)
                 assessment = evaluate_case(request, candidate_contract, view)
+                additions = list(assessment.additional_constraints)
+                for index, gate in enumerate(candidate_contract.hard_constraints):
+                    if gate.kind == "zero_tolerance":
+                        additions[index] = _zero_tolerance_result(request, gate, delivery, dataset)
+                assessment = replace(assessment, additional_constraints=tuple(additions))
                 status, reasons = _candidate_result_status(assessment, candidate_contract, limit, request)
                 outcome_report = out.records[0] if len(out.records) == 1 and out.status in (EvidenceStatus.CONFIRMED, EvidenceStatus.MEASURED_ZERO) else None
                 outcomes = outcome_report.count if outcome_report else None
@@ -331,8 +384,6 @@ def generate_candidates(
                     for gate in candidate_contract.hard_constraints:
                         if gate.kind == "minimum_confirmed_outcomes" and outcomes < int(gate.value):
                             status, reasons = CandidateStatus.FAILED_CONSTRAINT, reasons + (f"{outcomes} confirmed outcomes are below minimum {gate.value}",)
-                if any(g.kind == "zero_tolerance" for g in candidate_contract.hard_constraints):
-                    status, reasons = CandidateStatus.PENDING_EVIDENCE, reasons + ("Zero-tolerance gate has no corresponding evidence metric",)
                 if candidate_contract.objective.value.value == "net_value":
                     explicit_incentive_unit = bool(re.search(r"per[- ](?:order|unit|outcome|qualifying) incentive", request.question, re.I))
                     if contribution is None or request.incentive_cost_usd is None or not explicit_incentive_unit:
@@ -447,9 +498,23 @@ def audit_decision(
                 limit_res = resolve_ad_limit(dataset.evidence.ad_limits, candidate.scope_id, candidate.ad_id, request.as_of)
                 limit = limit_res.records[0] if limit_res.status is EvidenceStatus.CONFIRMED and len(limit_res.records) == 1 else None
                 audit_contract, _, _, conflict = _candidate_contract(contract, limit)
+                for gate_index, gate in enumerate(audit_contract.hard_constraints):
+                    if gate.kind != "zero_tolerance":
+                        continue
+                    fresh_gate = _zero_tolerance_result(request, gate, delivery, dataset)
+                    stored_gate = candidate.additional_constraints[gate_index] if gate_index < len(candidate.additional_constraints) else None
+                    if stored_gate is None or (stored_gate.status, stored_gate.actual_value, stored_gate.evidence_references) != (fresh_gate.status, fresh_gate.actual_value, fresh_gate.evidence_references):
+                        violations.append(f"{item.candidate_id}: zero-tolerance result differs from independent evidence resolution")
+                    if fresh_gate.status is ResultStatus.FAIL:
+                        violations.append(f"{item.candidate_id}: zero-tolerance hard gate failed")
+                    elif fresh_gate.status is not ResultStatus.PASS:
+                        unresolved.append(f"{item.candidate_id}: zero-tolerance evidence is {fresh_gate.status.value}")
                 if not dres.records or ores.status not in (EvidenceStatus.CONFIRMED, EvidenceStatus.MEASURED_ZERO):
                     unresolved.append(f"{item.candidate_id}: cutoff-valid delivery/outcome evidence is unavailable")
-                if sres.status is not EvidenceStatus.CONFIRMED:
+                # A zero numerator with a positive denominator is an authoritative
+                # measured zero, not missing evidence. It still must pass the request's
+                # operator/threshold when reevaluated below.
+                if sres.status not in (EvidenceStatus.CONFIRMED, EvidenceStatus.MEASURED_ZERO):
                     unresolved.append(f"{item.candidate_id}: cutoff-valid secondary evidence is unavailable")
                 # The request-linked scope cap is independently validated at candidate
                 # creation. An ad-specific limit is an additional cap when present;
@@ -458,7 +523,7 @@ def audit_decision(
                     unresolved.append(f"{item.candidate_id}: ad-specific spending limit is ambiguous")
                 if conflict:
                     violations.append(f"{item.candidate_id}: conflicting signed economic evidence")
-                if dres.records and ores.status in (EvidenceStatus.CONFIRMED, EvidenceStatus.MEASURED_ZERO) and sres.status is EvidenceStatus.CONFIRMED:
+                if dres.records and ores.status in (EvidenceStatus.CONFIRMED, EvidenceStatus.MEASURED_ZERO) and sres.status in (EvidenceStatus.CONFIRMED, EvidenceStatus.MEASURED_ZERO):
                     view = _view_for_candidate(dataset, scope, delivery, request.secondary_metric)
                     recomputed = evaluate_case(request, audit_contract, view)
                     if candidate.primary_result is None or recomputed.primary.status != candidate.primary_result.status:
@@ -521,8 +586,8 @@ def audit_decision(
         caps = [c.scope_maximum_spend_usd for c in candidates_for_scope if c.scope_maximum_spend_usd is not None]
         if caps and amount > min(caps):
             violations.append(f"{scope_id}: shared scope cap exceeded")
-    if any(h.kind == "zero_tolerance" for h in contract.hard_constraints):
-        unresolved.append("zero-tolerance evidence is unavailable")
+    if dataset is None and any(h.kind == "zero_tolerance" for h in contract.hard_constraints) and decision.items:
+        unresolved.append("zero-tolerance evidence cannot be independently re-resolved without the dataset")
 
     checks.extend(("candidate eligibility and compatibility", "effective ad/scope limits", "secondary constraints", "allocation restrictions", "as-of evidence cutoffs"))
     if request.objective == "cost_per_outcome" and decision.items:

@@ -8,6 +8,7 @@ from campaign_ledger.candidate_engine import (
 from campaign_ledger.contract_compiler import compile_dataset
 from campaign_ledger.ingestion import load_dataset
 from campaign_ledger.metrics import assess_dataset
+from campaign_ledger.temporal import EvidenceStatus, resolve_secondary_report
 
 ROOT = Path(__file__).resolve().parents[2]
 
@@ -62,6 +63,75 @@ class CandidateEngineTests(unittest.TestCase):
                          [(x.candidate_id, x.status, x.rejection_reasons) for x in again])
         self.assertGreater(len(self.candidates), 0)
         self.assertTrue(any(c.status.value == "rejected" and c.rejection_reasons for c in self.candidates))
+
+    def test_measured_zero_secondary_is_valid_evidence_and_funded_audit_passes(self):
+        original_pending = {"case_170", "case_258", "case_300", "case_353", "case_376",
+                            "case_386", "case_416", "case_525", "case_536", "case_578"}
+        reqs = {r.case_id: r for r in self.data.requests}
+        candidates = {c.candidate_id: c for c in self.candidates}
+        decisions = {d.case_id: d for d in self.decisions}
+        self.assertEqual({case for case in original_pending if decisions[case].items}, original_pending)
+        for case_id in original_pending:
+            decision = decisions[case_id]
+            self.assertEqual(decision.audit.status, AuditStatus.PASS)
+            item = decision.items[0]
+            candidate = candidates[item.candidate_id]
+            self.assertEqual(candidate.secondary_result.status.value, "pass")
+            resolution = resolve_secondary_report(
+                self.data.evidence.secondary_reports,
+                candidate.historical_delivery_ids[0],
+                reqs[case_id].secondary_metric,
+                reqs[case_id].as_of,
+            )
+            self.assertEqual(resolution.status, EvidenceStatus.MEASURED_ZERO)
+            self.assertEqual(len(resolution.records), 1)
+
+    def test_unrelated_pending_alternative_does_not_invalidate_funded_candidate(self):
+        candidates = {c.candidate_id: c for c in self.candidates}
+        decisions = {d.case_id: d for d in self.decisions}
+        for case_id, pending_ad in (("case_525", "ad_107"), ("case_578", "ad_107")):
+            decision = decisions[case_id]
+            selected = candidates[decision.items[0].candidate_id]
+            alternative = next(c for c in self.candidates if c.case_id == case_id and c.ad_id == pending_ad)
+            self.assertEqual(decision.audit.status, AuditStatus.PASS)
+            self.assertEqual(selected.secondary_result.status.value, "pass")
+            self.assertEqual(alternative.secondary_result.status.value, "pass")
+            self.assertNotEqual(alternative.status.value, "valid")
+            # The alternative's pending/failed primary evidence must not leak into
+            # the selected candidate's independent audit.
+            self.assertEqual(selected.candidate_id, decision.items[0].candidate_id)
+        decision = decisions["case_85"]
+        selected = candidates[decision.items[0].candidate_id]
+        pending_alternative = next(c for c in self.candidates if c.case_id == "case_85" and c.ad_id == "ad_174")
+        self.assertEqual(decision.audit.status, AuditStatus.PASS)
+        self.assertEqual(selected.secondary_result.status.value, "pass")
+        self.assertEqual(pending_alternative.secondary_result.status.value, "pending")
+
+    def test_no_allocated_decision_has_nonpassing_secondary_result(self):
+        by_id = {c.candidate_id: c for c in self.candidates}
+        for decision in self.decisions:
+            for item in decision.items:
+                candidate = by_id[item.candidate_id]
+                self.assertEqual(candidate.secondary_result.status.value, "pass")
+                self.assertEqual(decision.audit.status, AuditStatus.PASS)
+
+    def test_explicit_live_mode_zero_gate_uses_only_matching_cutoff_metric(self):
+        by_decision = {d.case_id: d for d in self.decisions}
+        by_candidate = {c.candidate_id: c for c in self.candidates}
+        stripe = by_decision["case_382"]
+        self.assertTrue(stripe.items)
+        self.assertEqual(stripe.audit.status, AuditStatus.PASS)
+        selected = by_candidate[stripe.items[0].candidate_id]
+        zero_gate = next(x for x in selected.additional_constraints if x.category == "zero_tolerance")
+        self.assertEqual(zero_gate.status.value, "pass")
+        self.assertIn("secondary:secondary-report_1182", zero_gate.evidence_references)
+
+        failed_floor = by_decision["case_429"]
+        self.assertFalse(failed_floor.items)
+        for candidate in (c for c in self.candidates if c.case_id == "case_429" and c.eligible and c.historical_delivery_ids):
+            zero_gate = next(x for x in candidate.additional_constraints if x.category == "zero_tolerance")
+            self.assertEqual(zero_gate.status.value, "pass")
+            self.assertEqual(candidate.secondary_result.status.value, "fail")
 
 
 if __name__ == "__main__":
