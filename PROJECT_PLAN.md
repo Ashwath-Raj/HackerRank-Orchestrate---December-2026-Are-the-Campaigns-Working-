@@ -1,0 +1,57 @@
+# CAMPAIGN LEDGER — Project Plan
+
+## Goal
+
+Build a reproducible campaign allocation agent and evaluator for the official December 2026 Orchestrate dataset. Every funded decision must be supported by cutoff-valid evidence and independently checked before serialization.
+
+## Validated repository baseline
+
+- Organizer checkout: this repository, on `main`; organizer history starts at `44cc3a7` (current checked-out commit at bootstrap).
+- `code/main.py`, `code/evaluation/main.py`, `code/evaluation/evaluation.md`, and `code/evaluation/usage_report.md` are present but empty starter files.
+- Python 3 is available. No dependency manifest or tests are supplied in `code/` at bootstrap.
+- Inputs: 500 scored rows (`case_id` unique), 37 sample requests and worked output rows, 30 campaign briefs, 88 media files, and the blank dataset output template.
+- SQLite tables: `case_scopes` 1,239; `ad_limits` 792; `ads` 221; `delivery_report` 2,155; `outcome_reports` 4,571; `secondary_reports` 2,193; `ab_tests` 210; `video_segment_metrics` 594.
+- Objective counts in scored requests: cost per outcome 418; net value 52; maximum confirmed outcomes 30.
+- Official output has exactly these fields: `case_id,allocations_json,unallocated_budget_usd,decision_metrics_json,creative_recommendations_json,comparisons_json,evidence_refs_json,rationale`.
+
+## Requirement-to-implementation matrix
+
+| Competition requirement | Planned implementation | Validation evidence |
+| --- | --- | --- |
+| Preserve organizer data and follow current requirements | Root instructions, `dataset/` inputs, official-source review | Clean diff against organizer inputs; recheck live instructions before packaging |
+| One deterministic plan per scored request | `code/main.py` orchestration and output serializer | 500 rows; exact `case_id` coverage; repeatable run comparison |
+| Read request and campaign contract | Request loader and campaign brief/contract parser | Input validation; representative requests; provenance recorded |
+| Resolve evidence as of request cutoff | Temporal evidence resolver for outcomes, secondary metrics, caps, and tests | Tests for report publication/settlement, definitions, replacements, and effective dates |
+| Enforce eligibility, budgets, limits, and allocation rules | Constraint engine and allocation optimizer | Auditor recomputation; regression tests for operators, capacities, deadlines, and indivisible blocks |
+| Ground comparisons and creative advice | Comparison analysis and creative evidence modules | Verify arm/delivery joins, held-fixed/varied fields, media references, and exact timestamps/copy details |
+| Independently verify decisions | `code/auditor.py` (planned) | Reject invalid scope/ad, over-budget, unsupported, stale, or limit-violating allocations |
+| Exact CSV/JSON contract | Output serializer | Parse CSV/JSON; exact header; arrays of objects; null/zero distinction; LF and UTF-8 |
+| Evaluate all scored cases | `code/evaluation/main.py` and `evaluation.md` | One evidence/reasoning/decision verdict per case with relevant steps |
+| Report actual API use/cost | Usage ledger and `evaluation/usage_report.md` | Counts tied to final run; totals and per-request averages cross-checked |
+| Reproducible code archive | Solution README, dependency/config templates, staged archive | Fresh ZIP listing/extraction and documented rerun |
+| Required chat transcript and agent traces | Root `log.txt`, staged tool traces, transcript ZIP | Exact outer ZIP entries and archive integrity; secret/unrelated-session scan |
+| Submission and interview process | Final checklist only | Check official upload guidance; no upload/finalization without explicit authorization; track interview |
+
+## Stages and exit conditions
+
+1. **Bootstrap and reconnaissance.** Read official instructions, verify Git/data/runtime, preserve root instructions, maintain state/log, and map requirements. Exit: safe `main` setup and committed bootstrap.
+2. **Domain and ingestion.** Define typed requests/evidence and load all CSV, briefs, SQLite tables, and media metadata. Exit: all inputs validate without mutation.
+3. **Temporal evidence.** Apply `as_of`, report authority/settlement rules, and effective dates. Exit: cutoff/version/capacity regressions pass.
+4. **Contract and metrics.** Extract objective, success event, counting unit, secondary operator/limit, natural-language gates, and financial rules with provenance. Exit: each request has a typed contract or explicit unresolved status; metric calculations covered.
+5. **Constraints and allocation.** Build eligible candidates, enforce budget/capacity/deadline and indivisibility, optimize the requested objective, and keep unsupported spend unallocated. Exit: representative plans pass an independent auditor.
+6. **Creative and comparison analysis.** Ground recommendations in observed media/copy and valid completed tests; propose feasible controlled tests. Exit: claims identify the exact evidence and causal limits.
+7. **Auditor and serializer.** Recompute decisions and validate output contract. Exit: all schema and evidence-integrity checks pass.
+8. **Full run and evaluation.** Generate output, evaluate 500 requests, and report real usage. Exit: every case has a verdict and no fabricated metrics.
+9. **Packaging.** Build reproducible code and transcript archives, inspect/extract/validate, prepare final checklist. Exit: artifacts satisfy official filenames and contents; no submission without user approval.
+
+## Resource policy
+
+The initial user directive provides two work windows (Day 1 06:00–13:00 IST and Day 2 10:00–18:00 IST) and a conservative Gemini free-tier policy. The official HackerRank page currently lists the challenge closing at **December 13, 2026, 12:30 UTC (18:00 IST)** and the AI interview closing at **December 13, 2026, 13:30 UTC (19:00 IST)**. Those competition deadlines take precedence over internal suggested work windows; recheck the official page if the schedule changes. Keep the plan lean and preserve a runnable checkpoint.
+
+Gemini is optional. Before any API call, verify the active project/model quota, use configurable conservative limits and caching, make sequential bounded calls, and keep deterministic execution available without API access. Do not use an LLM to choose report versions, allocate budget, or perform verifiable arithmetic.
+
+## Git and completion rules
+
+Use only `main`; preserve organizer history; `upstream` is organizer and `origin` is the verified-empty personal repository. Do not push until local history, status, remotes, and remote refs are verified, and never force-push. Use explicit paths and conventional commits. Keep submission artifacts, `.env`, environments, caches, and generated archives untracked.
+
+The current task is bootstrap only. Do not begin application implementation in this stage.
