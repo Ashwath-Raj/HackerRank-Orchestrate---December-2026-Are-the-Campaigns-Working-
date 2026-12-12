@@ -51,6 +51,13 @@ class EvidenceDomainModelTests(unittest.TestCase):
         with self.assertRaisesRegex(DatasetError, "ISO date"):
             load_evidence_models(tables)
 
+        tables = dict(self.dataset.tables)
+        limits = [dict(row) for row in tables["ad_limits"]]
+        limits[0]["max_spend_usd"] = "NaN"
+        tables["ad_limits"] = tuple(limits)
+        with self.assertRaisesRegex(DatasetError, "finite and nonnegative"):
+            load_evidence_models(tables)
+
     def test_duplicate_evidence_identifiers_fail_validation(self) -> None:
         tables = dict(self.dataset.tables)
         reports = list(tables["outcome_reports"])

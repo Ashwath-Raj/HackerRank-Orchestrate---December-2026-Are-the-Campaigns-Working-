@@ -135,4 +135,4 @@ class Dataset:
     sample_requests: tuple[CampaignRequest, ...]
     briefs: Mapping[str, CampaignBrief]
     tables: Mapping[str, tuple[Mapping[str, object], ...]]
-    evidence: EvidenceCatalog | None = None
+    evidence: EvidenceCatalog

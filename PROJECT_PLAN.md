@@ -8,7 +8,7 @@ Build a reproducible campaign allocation agent and evaluator for the official De
 
 - Canonical checkout: this repository, on `main`; latest official `upstream/main` is `44cc3a7` (`chore: update dataset`). The official live `main` was fetched and matches this commit.
 - Reference-only Checkout B has the same 131-file dataset inventory and SHA-256 hashes as the canonical checkout. It remains untouched.
-- `code/main.py`, `code/evaluation/main.py`, `code/evaluation/evaluation.md`, and `code/evaluation/usage_report.md` are present but empty starter files.
+- At bootstrap, `code/main.py` and evaluator files were empty. `code/main.py` now loads and validates inputs; decision generation and the evaluator remain unimplemented.
 - Python 3 is available. No dependency manifest or tests are supplied in `code/` at bootstrap.
 - Inputs: 500 scored rows (`case_id` unique), 37 sample requests and worked output rows, 30 campaign briefs, 88 media files, and the blank dataset output template.
 - SQLite tables: `case_scopes` 1,239; `ad_limits` 792; `ads` 221; `delivery_report` 2,155; `outcome_reports` 4,571; `secondary_reports` 2,193; `ab_tests` 210; `video_segment_metrics` 594.
@@ -22,8 +22,8 @@ Build a reproducible campaign allocation agent and evaluator for the official De
 | Preserve organizer data and follow current requirements | Root instructions, `dataset/` inputs, official-source review | Clean diff against organizer inputs; recheck live instructions before packaging |
 | One deterministic plan per scored request | `code/main.py` orchestration and output serializer | 500 rows; exact `case_id` coverage; repeatable run comparison |
 | Read request and campaign contract | `code/campaign_ledger/domain.py` typed request/brief/dataset models; `ingestion.py` request and brief readers | `code/tests/test_ingestion.py`; duplicate/header/date/numeric and campaign-reference checks |
-| Load all evidence sources without mutation | Read-only SQLite loader for all eight databases and relationship validation | `python3 code/main.py`; record counts and foreign-reference checks; SQLite is opened with `mode=ro` |
-| Resolve evidence as of request cutoff | Temporal evidence resolver for outcomes, secondary metrics, caps, and tests | Tests for report publication/settlement, definitions, replacements, and effective dates |
+| Load and validate evidence without mutation | `code/campaign_ledger/domain.py` typed records for delivery, outcome, secondary, ad limit, A/B, and video metrics; immutable `SourceProvenance` retains each original row | `code/tests/test_evidence_models.py`; strict numeric/date validation, duplicate identifiers, null preservation, source row checks |
+| Resolve evidence as of request cutoff | `code/campaign_ledger/temporal.py` filters publication/delivery dates and returns status, cutoff, selected/rejected sources, effective date, or ambiguity | `code/tests/test_temporal.py`; boundary, pending/zero, conflict, and future-capacity regressions |
 | Enforce eligibility, budgets, limits, and allocation rules | Constraint engine and allocation optimizer | Auditor recomputation; regression tests for operators, capacities, deadlines, and indivisible blocks |
 | Ground comparisons and creative advice | Comparison analysis and creative evidence modules | Verify arm/delivery joins, held-fixed/varied fields, media references, and exact timestamps/copy details |
 | Independently verify decisions | `code/auditor.py` (planned) | Reject invalid scope/ad, over-budget, unsupported, stale, or limit-violating allocations |
@@ -37,14 +37,23 @@ Build a reproducible campaign allocation agent and evaluator for the official De
 ## Stages and exit conditions
 
 1. **Bootstrap and reconnaissance.** Read official instructions, verify Git/data/runtime, preserve root instructions, maintain state/log, and map requirements. Exit: safe `main` setup and committed bootstrap. **Complete:** canonical checkout and official dataset parity verified; two bootstrap commits preserved.
-2. **Domain and ingestion.** Define typed requests/evidence and load all CSV, briefs, SQLite tables, and media metadata. Exit: all inputs validate without mutation. **In progress:** typed requests/briefs, read-only loading of all eight SQLite tables, relationship checks, and media path checks are implemented; richer typed models for evidence rows remain.
-3. **Temporal evidence.** Apply `as_of`, report authority/settlement rules, and effective dates. Exit: cutoff/version/capacity regressions pass.
+2. **Domain and ingestion.** Define typed requests/evidence and load all CSV, briefs, SQLite tables, and media metadata. Exit: all inputs validate without mutation. **Complete:** typed requests and six evidence records, immutable source provenance, strict input checks, all eight read-only databases, briefs, and media paths.
+3. **Temporal evidence.** Apply `as_of`, report authority/settlement rules, and effective dates. Exit: cutoff/version/capacity regressions pass. **Complete:** publication cutoffs apply to all evidence; outcome resolution respects authority and replacement language, secondary resolution retains valid settled measurements through pending updates, and capacity requires both reported and effective dates. Equal-authority conflicts return ambiguous results.
 4. **Contract and metrics.** Extract objective, success event, counting unit, secondary operator/limit, natural-language gates, and financial rules with provenance. Exit: each request has a typed contract or explicit unresolved status; metric calculations covered.
 5. **Constraints and allocation.** Build eligible candidates, enforce budget/capacity/deadline and indivisibility, optimize the requested objective, and keep unsupported spend unallocated. Exit: representative plans pass an independent auditor.
 6. **Creative and comparison analysis.** Ground recommendations in observed media/copy and valid completed tests; propose feasible controlled tests. Exit: claims identify the exact evidence and causal limits.
 7. **Auditor and serializer.** Recompute decisions and validate output contract. Exit: all schema and evidence-integrity checks pass.
 8. **Full run and evaluation.** Generate output, evaluate 500 requests, and report real usage. Exit: every case has a verdict and no fabricated metrics.
 9. **Packaging.** Build reproducible code and transcript archives, inspect/extract/validate, prepare final checklist. Exit: artifacts satisfy official filenames and contents; no submission without user approval.
+
+## Temporal precedence decisions
+
+- Every evidence publication date must be on or before the request `as_of` date. Delivery rows are visible only on or after their `delivery_date`; A/B and video records use their `reported_on` date.
+- For outcome reports, explicit replacement language supersedes earlier reports for the same delivery and event. Operational/rolling dashboards and dashboard placeholders are rejected. Otherwise, final reports rank above signed reconciliations, which rank above ordinary reports. Preliminary, open-review, partial, future-settling, and weak snapshot records remain pending. A null count without evidence that it is pending is unavailable. Different values at equal authority without supersession produce `ambiguous`.
+- A missing outcome `settles_on` is not itself pending. A numeric outcome with a future settlement date remains pending until the date passes; a numeric report with no settlement date can be confirmed when its definition is authoritative.
+- Secondary reports use the latest published valid measurement with a positive denominator and a settlement date that has passed (or no settlement date). A newer pending/null update cannot erase an older valid measurement. A null measurement is pending only when a settlement date indicates an open window; otherwise it is unavailable. A zero numerator with a positive denominator is measured zero; a zero denominator is unavailable.
+- An ad limit is eligible only if published by `as_of` and effective by the allocation date (defaulting to `as_of`). The latest `(effective_on, reported_on)` record wins; conflicting values at equal precedence are ambiguous. Its `reason`, effective date, and provenance remain attached. Known future releases are rejected until effective.
+- All resolvers return the cutoff, selected or ambiguous candidate source IDs, rejected source IDs with reasons, and effective date when relevant. Resolver logic does not calculate metrics or allocations.
 
 ## Resource policy
 
@@ -56,4 +65,4 @@ Gemini is optional. Before any API call, verify the active project/model quota, 
 
 Use only `main`; preserve organizer history; `upstream` is organizer and `origin` is the verified-empty personal repository. Do not push until local history, status, remotes, and remote refs are verified, and never force-push. Use explicit paths and conventional commits. Keep submission artifacts, `.env`, environments, caches, and generated archives untracked.
 
-The current task is bootstrap only. Do not begin application implementation in this stage.
+Current milestone: typed evidence models and temporal evidence resolution are implemented and tested. Next task: compile campaign requests and briefs into typed decision contracts. Do not begin optimization or output generation until that contract and subsequent metric/constraint stages are ready.

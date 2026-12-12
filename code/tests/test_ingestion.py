@@ -3,10 +3,10 @@ from __future__ import annotations
 import csv
 import tempfile
 import unittest
+from dataclasses import replace
 from decimal import Decimal
 from pathlib import Path
 
-from campaign_ledger.domain import Dataset
 from campaign_ledger.ingestion import (
     DatasetError,
     REQUEST_COLUMNS,
@@ -77,7 +77,7 @@ class DatasetIngestionTests(unittest.TestCase):
         deliveries = [dict(row) for row in tables["delivery_report"]]
         deliveries[0]["scope_id"] = "scope_missing"
         tables["delivery_report"] = tuple(deliveries)
-        broken = Dataset(dataset.requests, dataset.sample_requests, dataset.briefs, tables)
+        broken = replace(dataset, tables=tables)
         with self.assertRaisesRegex(DatasetError, "unknown scope or ad"):
             validate_relationships(broken)
 
