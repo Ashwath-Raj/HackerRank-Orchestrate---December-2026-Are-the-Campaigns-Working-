@@ -187,6 +187,37 @@ def main() -> int:
             remediation, semantic = "No source-supported repair identified", "No"
         treatment = decision.status.value + "; audit=" + decision.audit.status.value + "; budget unallocated"
         lines.append(f"| {decision.case_id} | {decision.objective} | {original} | {len(case_candidates)} | {statuses} | {constraints} | {alternatives} | Yes | {remediation} | {semantic} | {treatment} |")
+    ambiguous_decisions = [d for d in decisions if not d.items and d.audit.status.value == "ambiguous"]
+    semantic_total = 0
+    lines += ["", "## Bounded semantic-review queue (not sent to Gemini)", "",
+              "These 44 cases are the only plausible interpretation queue: the request event, compiled counting unit, and cutoff-selected report definitions need reconciliation. A model response would be a triage hint only; source evidence and deterministic validation must decide whether any candidate is promoted. No call was made, and no quota was queried because no request was authorized or needed for this diagnostic.", ""]
+    for decision in sorted(ambiguous_decisions, key=lambda d: int(d.case_id.split("_")[1])):
+        request = requests[decision.case_id]
+        contract = contract_map[decision.case_id]
+        unit = contract.counting_unit.value
+        unit_text = getattr(unit, "outcome_unit", unit)
+        dedupe = getattr(unit, "deduplicate_by", None)
+        brief_definition = next((e.excerpt for e in contract.success_event.evidence if e.source_type.value == "campaign_brief"), "not stated")
+        evidence_lines = []
+        for candidate in by_case[decision.case_id]:
+            if not candidate.eligible or not candidate.historical_delivery_ids:
+                continue
+            definitions = candidate.primary_result.measurement_definitions if candidate.primary_result else ()
+            evidence_lines.append(f"{candidate.ad_id}/{candidate.scope_id} {','.join(candidate.historical_delivery_ids)}: {definitions or ('definition unavailable',)}")
+        evidence_text = "; ".join(evidence_lines) or "no candidate delivery definitions"
+        prompt = (
+            f"For {decision.case_id}, using only the quoted source text, determine whether the requested success event and campaign qualifying-outcome definition use the same count unit and deduplication/cohort basis as each cutoff-selected delivery report. "
+            f"Request question: {request.question!r}. Structured success_event: {request.success_event!r}. Compiled unit/dedupe: {unit_text!s}/{dedupe!s}. Campaign qualifying-outcome definition: {brief_definition!r}. Delivery report definitions: {evidence_text!r}. "
+            "Return MATCH, MISMATCH, or AMBIGUOUS; quote the exact supporting phrases and identify any overlap limitation. Do not infer missing facts, pool deliveries, or recommend spend."
+        )
+        input_estimate = (len(prompt) + 3) // 4
+        output_budget = 40
+        total_estimate = input_estimate + output_budget
+        semantic_total += total_estimate
+        lines += [f"### {decision.case_id}", "",
+                  f"- Exact proposed question: {prompt}",
+                  f"- Expected token budget (rough estimate at 4 characters/token): {input_estimate} input + {output_budget} output = {total_estimate} tokens.", ""]
+    lines += [f"Estimated total for one bounded review per case: {semantic_total} tokens. These are token estimates, not a quota verification or actual usage report.", ""]
     net_original = ["case_36", "case_44", "case_67", "case_81", "case_150", "case_151", "case_155", "case_158", "case_177", "case_180", "case_183", "case_199", "case_211", "case_212", "case_222", "case_227", "case_243", "case_273", "case_285", "case_296", "case_304", "case_339", "case_364", "case_399", "case_407", "case_451", "case_458", "case_460", "case_468", "case_470", "case_472", "case_474", "case_492", "case_532", "case_547", "case_557", "case_559", "case_569", "case_577", "case_589", "case_591", "case_606", "case_610"]
     lines += ["", "## Net-value source review (43 originally unavailable)", "",
               "- Recovered economics: case_470. The request explicitly defines a paid, fulfilled featured drink order per order ID, names whole-order signed contribution, supplies a $0.60 per-order incentive, and requires subtracting both incentive and reservation price. Cutoff-selected records `ad-limit_740` and `ad-limit_742` support $5.85/order for ad_101 and $7.10/order for ad_102. At the $135 approved booking, historical rates rounded down forecast 19 and 14 orders: `(5.85 − 0.60) × 19 − 135 = −$35.55`; `(7.10 − 0.60) × 14 − 135 = −$44.00`. Both candidates fail the explicit positive-net gate; this is a verified no-spend decision, not a missing-economics hold.",
