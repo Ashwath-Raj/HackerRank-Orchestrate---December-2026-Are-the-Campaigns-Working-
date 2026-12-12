@@ -1,6 +1,6 @@
 # CAMPAIGN LEDGER — Project State
 
-Updated: 2026-12-12T17:00:00Z
+Updated: 2026-12-12T17:11:02Z
 
 ## Current checkpoint
 
@@ -8,7 +8,7 @@ Updated: 2026-12-12T17:00:00Z
 - Working directory: the verified competition checkout at `/home/ashwathraj/Acadimics/3.Semister3/Hackthons/NO Certificate/Decmeber orchestator/hackerrank-orchestrate-december26`.
 - Branch: `main`.
 - Latest official baseline: `44cc3a7 chore: update dataset`; live `upstream/main` matches.
-- Latest feature commits: `5624579` (metric and constraint evaluation), `c0feb0e` (contract rule extraction correction), `dc16ee5` (500-case readiness report); Task 03 commits include `c04af84`, `148b922`, and `7adb4c4`.
+- Latest feature commits: `b00e6ef` (creative and experiment report generator), `8d4183f` (typed creative/experiment models); earlier allocation and audit features remain in history.
 - Bootstrap commit: `6fe8109 docs: establish campaign ledger project foundation`.
 - Remote setup: `upstream` is the organizer repository; `origin` is the personal repository. The personal repository contents endpoint reported that it is empty. Remote write permission has not been tested; no push has occurred.
 - Branch remains `main`; the bootstrap commit preserves the organizer commit history.
@@ -69,7 +69,7 @@ Updated: 2026-12-12T17:00:00Z
 ## Remaining project blockers
 
 - Final output serializer, full-run evaluator, usage report, archives, and trace export remain future tasks. Creative and comparison coverage is implemented; no performance keep/edit/create claims are emitted when comparative evidence is insufficient.
-- The competition output serializer, full-run evaluator, usage report, archives, and trace export remain future tasks. Do not generate or submit `output.csv` until those are implemented and reviewed.
+- Do not generate or submit `output.csv` until the remaining components are implemented and reviewed.
 - Task 05.2 reclassified two unavailable no-spend decisions as verified no-feasible outcomes. Remaining conservative blockers: 14 pending effective caps, 44 ambiguous candidate evidence, 42 unavailable net-value economics.
 
 ## Task 05.2 — Unallocated decision recovery and audit coverage
@@ -85,12 +85,12 @@ Updated: 2026-12-12T17:00:00Z
 
 ## Current checkpoint fields
 
-- Last completed feature: unallocated-decision recovery review and explicit no-feasible audit classification.
-- Latest feature commits: `7ccf527 docs: show delivery-level ambiguous evidence`; `ffd295f docs: record semantic review estimate`; `3d9c5c9 docs: prepare bounded semantic review queue`.
-- Latest tests: 55 passed; full 500-case run conserves every budget.
-- Current blockers: 100 requests remain conservatively blocked: 14 pending effective caps, 44 ambiguous candidate evidence cases, and 42 net-value cases missing economics. Two other requests have verified no-feasible-candidate decisions. Creative/comparison analysis, serializer/evaluator, and submission artifacts remain.
-- Gemini API usage: none.
-- Submission requirements remaining: creative/comparison analysis, output serializer, full-run evaluation/reports, trace export, archives, and final user review.
+- Last completed feature: evidence-grounded creative inventory, comparison integrity, and deadline-aware test proposals.
+- Latest feature commits: `b00e6ef` creative/report generator; `8d4183f` typed model/test feature.
+- Latest tests: 86 passed; full 500-case run conserves every budget.
+- Current blockers: 100 requests remain conservatively blocked: 14 pending effective caps, 44 ambiguous candidate evidence cases, and 42 net-value cases missing economics. Two other requests have verified no-feasible-candidate decisions. Serializer/evaluator and submission artifacts remain.
+- Gemini API usage: none; active AI Studio quota could not be verified because the browser session is signed out.
+- Submission requirements remaining: output serializer, full-run evaluation/reports, trace export, archives, and final user review.
 
 ## Open issues
 
