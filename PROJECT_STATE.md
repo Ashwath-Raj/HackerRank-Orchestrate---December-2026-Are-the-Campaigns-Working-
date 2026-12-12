@@ -1,6 +1,6 @@
 # CAMPAIGN LEDGER — Project State
 
-Updated: 2026-12-12T14:01:05Z
+Updated: 2026-12-12T14:01:58Z
 
 ## Current checkpoint
 
@@ -31,7 +31,7 @@ Updated: 2026-12-12T14:01:05Z
 - In this checkout, in-memory Python compilation of both empty starter modules passed (syntax smoke check only).
 - CSV/schema check passed: the blank output template has the exact required header; all 37 sample rows parse and their five JSON-array fields are arrays of objects; the scored request file has 500 unique case IDs.
 - SQLite `PRAGMA quick_check` passed for all eight supplied databases.
-- `git diff --check` and the log format/placeholders check passed. No implementation tests are available because the starter is empty.
+- Bootstrap baseline: the starter had no implementation tests; the current ingestion, evidence model, and temporal regression suites are recorded below.
 - `PYTHONPATH=code python3 -m unittest discover -s code/tests -v`: 25 tests passed across ingestion, evidence models, and temporal resolution.
 - `python3 code/main.py`: loaded 500 scored requests, 37 samples, 30 briefs, and all eight SQLite tables; relationships and creative media paths are valid.
 - Temporal regressions verified the 1061 outcome replacement (13, excluding dashboard count 27), 1003 pending/final boundary (null then 22), delivery_04 pending/zero transition, delivery_947 retention of 85/98 through a pending update, and scope_1017/ad_50 zero limit through Dec 20 before the Dec 21 release.
