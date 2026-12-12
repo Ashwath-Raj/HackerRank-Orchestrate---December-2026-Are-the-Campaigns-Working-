@@ -37,6 +37,15 @@ class CandidateEngineTests(unittest.TestCase):
             self.assertGreaterEqual(decision.allocated_budget_usd, 0)
             self.assertGreaterEqual(decision.unallocated_budget_usd, 0)
 
+    def test_complete_failed_candidate_sets_are_verified_no_spend(self):
+        decisions = {d.case_id: d for d in self.decisions}
+        for case_id in ("case_429", "case_470"):
+            decision = decisions[case_id]
+            self.assertEqual(decision.status, DecisionStatus.VERIFIED_NO_FEASIBLE)
+            self.assertFalse(decision.items)
+            self.assertEqual(decision.audit.status, AuditStatus.PASS)
+            self.assertIn("complete evidenced candidate set", " ".join(decision.audit.checks))
+
     def test_independent_audit_recomputes_selected_evidence(self):
         request = next(r for r in self.data.requests if r.case_id == "case_433")
         contract = next(c for c in self.contracts if c.case_id == request.case_id)

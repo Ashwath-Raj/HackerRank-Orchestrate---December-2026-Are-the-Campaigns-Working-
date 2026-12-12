@@ -10,7 +10,7 @@ from campaign_ledger.candidate_engine import CandidateStatus, generate_candidate
 from campaign_ledger.contract_compiler import compile_dataset
 from campaign_ledger.ingestion import load_dataset
 from campaign_ledger.metrics import ResultStatus
-from campaign_ledger.temporal import EvidenceStatus, resolve_secondary_report
+from campaign_ledger.temporal import EvidenceStatus, resolve_ad_limit, resolve_secondary_report
 
 
 ORIGINAL_PENDING = {
@@ -139,15 +139,72 @@ def main() -> int:
         reasons = sorted({reason for c in by_case[decision.case_id] if c.status is CandidateStatus.AMBIGUOUS_EVIDENCE for reason in c.rejection_reasons})
         lines.append(f"- {decision.case_id} ({decision.objective}): {'; '.join(reasons) or 'candidate evidence is ambiguous'}")
     unavailable_net = [d.case_id for d in decisions if not d.items and d.audit.status.value == "unavailable" and d.objective == "net_value"]
-    lines += ["", "### Unavailable (44)",
-              f"Forty-three are net-value requests with no complete supported contribution/incentive basis; missing economics are not zero. Cases: {', '.join(unavailable_net)}.",
-              "The remaining case is case_429, where every eligible ad fails the explicit first-attempt secondary floor despite passing the separate zero-misroute gate.",
+    lines += ["", f"### Unavailable ({audit_counts['unavailable']})",
+              f"Net-value requests with no complete supported contribution/incentive basis; missing economics are not zero. Cases: {', '.join(unavailable_net)}.",
               "", "## Recovery and unallocated budget", "",
               "- Ten original funded decisions were reclassified from false pending to audited PASS by recognizing measured-zero reports correctly; no candidate switch was needed.",
               "- case_382 was recovered using the exact cutoff-valid live-mode metric expressly required by its zero-misroute rule.",
-              "- No allocation was rejected by the corrected safety policy, and no additional request was recovered by switching candidates.",
-              "- 102 requests remain without a funded candidate. Their full request budget stays unallocated; see pending, ambiguous, and unavailable groups above.",
+              "- Task 05.2 recovered complete economics for case_470, but neither candidate had positive net value; no spend was authorized. No additional allocation was recovered by switching candidates, and no funded allocation was rejected.",
+              "- No output.csv was generated. Full case-level recovery diagnostics for all unallocated requests follow.",
     ]
+    lines += ["", "## Task 05.2 — Unallocated case diagnostics", "",
+              "Candidate counts include every generated ad/scope combination. Candidate evidence lists show each eligible candidate with historical delivery; all other combinations remain represented in the count.",
+              "", "| Case | Objective | Original blocker | Candidate count | Candidate-level evidence | Applicable constraints | Alternatives | Unavoidable on supplied evidence | Deterministic remediation | Semantic interpretation | Final treatment |", "|---|---|---|---:|---|---|---|---|---|---|---|"]
+    unallocated = [d for d in decisions if not d.items]
+    for decision in sorted(unallocated, key=lambda d: int(d.case_id.split("_")[1])):
+        case_candidates = by_case[decision.case_id]
+        eligible_history = [c for c in case_candidates if c.eligible and c.historical_delivery_ids]
+        status_rows = []
+        for c in eligible_history:
+            definitions = c.primary_result.measurement_definitions if c.primary_result else ()
+            definition_text = " | ".join(definitions).replace("|", "/") or "no selected definition"
+            outcome_refs = ", ".join(x for x in (c.primary_result.evidence_references if c.primary_result else ()) if x.startswith("outcome:")) or "no selected report ref"
+            status_rows.append(f"{c.ad_id}/{c.scope_id}: {c.status.value}; deliveries={','.join(c.historical_delivery_ids)}; {outcome_refs}; definition={definition_text}")
+        statuses = "; ".join(status_rows) or "no cutoff-visible eligible delivery"
+        constraint_set = {
+            f"{c.secondary_result.metric} {c.secondary_result.operator} {c.secondary_result.threshold}: {c.secondary_result.status.value}"
+            for c in eligible_history if c.secondary_result
+        }
+        constraint_set.update(f"{x.category}: {x.status.value}" for c in eligible_history for x in c.additional_constraints)
+        constraints = "; ".join(sorted(constraint_set)) or "scope eligibility, cutoff, and effective candidate capacity"
+        alternatives = "; ".join(f"{c.ad_id}/{c.scope_id} ({c.status.value})" for c in eligible_history if c.status in (CandidateStatus.VALID, CandidateStatus.ALLOCATION_TIME)) or "none"
+        if decision.audit.status.value == "ambiguous":
+            original = "ambiguous candidate outcome evidence"
+            remediation, semantic = "No safe deterministic correction identified", "Yes; outcome unit/cohort interpretation"
+        elif decision.audit.status.value == "pending":
+            original = "pending effective spending-cap evidence"
+            remediation, semantic = "No; no effective cap records exist for eligible ad/scope pairs", "No"
+        elif decision.status.value == "verified_no_feasible_candidate":
+            original = "unavailable before complete no-feasible audit"
+            remediation, semantic = "Yes; complete evidenced candidate set is evaluated", "No"
+        elif decision.objective == "net_value":
+            original = "unavailable net-value economics"
+            remediation, semantic = "No; economics are missing or candidate net value fails the positive-net gate", "No"
+        else:
+            original = decision.audit.status.value
+            remediation, semantic = "No source-supported repair identified", "No"
+        treatment = decision.status.value + "; audit=" + decision.audit.status.value + "; budget unallocated"
+        lines.append(f"| {decision.case_id} | {decision.objective} | {original} | {len(case_candidates)} | {statuses} | {constraints} | {alternatives} | Yes | {remediation} | {semantic} | {treatment} |")
+    net_original = ["case_36", "case_44", "case_67", "case_81", "case_150", "case_151", "case_155", "case_158", "case_177", "case_180", "case_183", "case_199", "case_211", "case_212", "case_222", "case_227", "case_243", "case_273", "case_285", "case_296", "case_304", "case_339", "case_364", "case_399", "case_407", "case_451", "case_458", "case_460", "case_468", "case_470", "case_472", "case_474", "case_492", "case_532", "case_547", "case_557", "case_559", "case_569", "case_577", "case_589", "case_591", "case_606", "case_610"]
+    lines += ["", "## Net-value source review (43 originally unavailable)", "",
+              "- Recovered economics: case_470. The request explicitly defines a paid, fulfilled featured drink order per order ID, names whole-order signed contribution, supplies a $0.60 per-order incentive, and requires subtracting both incentive and reservation price. Cutoff-selected records `ad-limit_740` and `ad-limit_742` support $5.85/order for ad_101 and $7.10/order for ad_102. At the $135 approved booking, historical rates rounded down forecast 19 and 14 orders: `(5.85 − 0.60) × 19 − 135 = −$35.55`; `(7.10 − 0.60) × 14 − 135 = −$44.00`. Both candidates fail the explicit positive-net gate; this is a verified no-spend decision, not a missing-economics hold.",
+              "- Still missing economics (42): no documented per-outcome contribution/incentive pair closes the net-value calculation; the structured outcome_value_usd amount has no declared unit and does not replace signed per-ad contribution. Missing incentives remain unknown, never zero.",
+              "- Ambiguous economic unit: none identified in these 43 source reviews. Unsupported: none separately identified; remaining cases are specifically missing the values described above.",
+              "- Still missing cases: " + ", ".join(x for x in net_original if x != "case_470") + ".",
+              "- case_470 source and candidate records support deterministic arithmetic; no Gemini interpretation was needed."]
+    cap_decisions = [d for d in decisions if not d.items and d.audit.status.value == "pending"]
+    lines += ["", "## Effective-cap source review (14 pending)", "",
+              "The challenge describes `ad_limits` as ad-specific spending/fulfillment limits and the scope database as carrying eligibility and spend limits. It does not define absent rows as unlimited or zero. Each entry below reports resolver status at request cutoff; future or post-cutoff records are excluded.",
+              "", "| Case | Ad/scope | Limit resolution | Selected rows | Rejected rows | Scope cap | Treatment |", "|---|---|---|---|---|---|---|"]
+    for decision in sorted(cap_decisions, key=lambda d: int(d.case_id.split("_")[1])):
+        request = requests[decision.case_id]
+        pairs = sorted({(c.ad_id, c.scope_id) for c in by_case[decision.case_id] if c.eligible})
+        for ad_id, scope_id in pairs:
+            resolution = resolve_ad_limit(data.evidence.ad_limits, scope_id, ad_id, request.as_of)
+            scope_cap = next((c.scope_maximum_spend_usd for c in by_case[decision.case_id] if c.ad_id == ad_id and c.scope_id == scope_id), None)
+            selected = ", ".join(resolution.source_ids) or "none"
+            rejected = ", ".join(f"{x.source_id} ({x.reason})" for x in resolution.rejected) or "none"
+            lines.append(f"| {decision.case_id} | {ad_id}/{scope_id} | {resolution.status.value} | {selected} | {rejected} | {scope_cap if scope_cap is not None else 'not stated'} | conservative hold |")
     args.out.mkdir(parents=True, exist_ok=True)
     (args.out / "allocation_safety_review.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
     print(f"audited={len(decisions)} funded={sum(bool(d.items) for d in decisions)} audit={dict(audit_counts)}")

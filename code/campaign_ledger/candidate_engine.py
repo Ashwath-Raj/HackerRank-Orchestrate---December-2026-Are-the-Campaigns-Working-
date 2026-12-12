@@ -37,6 +37,7 @@ class DecisionStatus(str, Enum):
     ALLOCATED = "allocated"
     PARTIAL = "partial"
     BLOCKED = "blocked"
+    VERIFIED_NO_FEASIBLE = "verified_no_feasible_candidate"
 
 
 @dataclass(frozen=True, slots=True)
@@ -440,7 +441,7 @@ def audit_decision(
     decision: AllocationDecision,
     dataset: Dataset | None = None,
 ) -> AuditResult:
-    by_id = {c.candidate_id: c for c in candidates}
+    by_id = {c.candidate_id: c for c in candidates if c.case_id == request.case_id}
     checks, violations, unresolved = [], [], []
     spend = sum((x.spend_usd for x in decision.items), Decimal(0))
     unallocated = request.budget_usd - spend
@@ -605,7 +606,12 @@ def audit_decision(
         status = AuditStatus.PENDING
     elif not decision.items:
         candidate_states = {c.status for c in by_id.values()}
-        if CandidateStatus.AMBIGUOUS_EVIDENCE in candidate_states:
+        evaluated = [c for c in by_id.values() if c.eligible and c.historical_delivery_ids]
+        verified_no_feasible = bool(evaluated) and all(c.status is CandidateStatus.FAILED_CONSTRAINT for c in evaluated)
+        if verified_no_feasible:
+            checks.append("complete evidenced candidate set fails applicable feasibility gates")
+            status = AuditStatus.PASS
+        elif CandidateStatus.AMBIGUOUS_EVIDENCE in candidate_states:
             status = AuditStatus.AMBIGUOUS
         elif CandidateStatus.PENDING_EVIDENCE in candidate_states:
             status = AuditStatus.PENDING
@@ -655,8 +661,10 @@ def optimize_case(
         viable.append((candidate, spend_cap, outcomes, net))
 
     if not viable:
+        evaluated = [c for c in case_candidates if c.eligible and c.historical_delivery_ids]
+        no_feasible = bool(evaluated) and all(c.status is CandidateStatus.FAILED_CONSTRAINT for c in evaluated)
         decision = AllocationDecision(
-            request.case_id, request.objective, DecisionStatus.BLOCKED, request.budget_usd,
+            request.case_id, request.objective, DecisionStatus.VERIFIED_NO_FEASIBLE if no_feasible else DecisionStatus.BLOCKED, request.budget_usd,
             Decimal(0), request.budget_usd, (), None,
             "No candidate has complete evidence, passing constraints, and supported economics/capacity.",
             AuditResult(AuditStatus.UNAVAILABLE, (), (), ("no safe candidate",), Decimal(0), request.budget_usd, None),
