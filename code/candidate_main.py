@@ -28,6 +28,89 @@ def main() -> int:
     with (args.out / "candidate_metrics.jsonl").open("w", encoding="utf-8") as f:
         for candidate in candidates:
             f.write(json.dumps(jsonable(candidate), sort_keys=True) + "\n")
+    # Persist decisions and blocked-case evidence for Day 2 diagnosis.
+    candidates_by_case: dict[str, list] = defaultdict(list)
+    for candidate in candidates:
+        candidates_by_case[candidate.case_id].append(candidate)
+
+    with (args.out / "allocation_decisions.jsonl").open("w", encoding="utf-8") as f:
+        for decision in decisions:
+            f.write(json.dumps(jsonable(decision), sort_keys=True) + "\n")
+
+    with (args.out / "blocked_case_diagnostics.jsonl").open("w", encoding="utf-8") as f:
+        for decision in decisions:
+            if decision.items:
+                continue
+            record = {
+                "decision": jsonable(decision),
+                "candidates": [
+                    jsonable(candidate)
+                    for candidate in candidates_by_case[decision.case_id]
+                ],
+            }
+            f.write(json.dumps(record, sort_keys=True) + "\n")
+
+    # Explain every blocked case using the candidate engine's actual fields.
+    blocked_decisions = [d for d in decisions if not d.items]
+    status_counts = Counter()
+    reason_counts = Counter()
+    report = [
+        "# Blocked Allocation Analysis",
+        "",
+        f"- Blocked cases: {len(blocked_decisions)}",
+        "- Method: candidate-level evidence and constraint reasons; no inferred eligibility.",
+        "",
+        "## Candidate status distribution",
+        "",
+    ]
+
+    for decision in blocked_decisions:
+        case_candidates = candidates_by_case[decision.case_id]
+        for candidate in case_candidates:
+            status_counts[candidate.status.value] += 1
+            for reason in candidate.rejection_reasons:
+                reason_counts[reason] += 1
+
+    report.extend(
+        f"- {status}: {count}"
+        for status, count in status_counts.most_common()
+    )
+    report += ["", "## Rejection reasons", ""]
+    report.extend(
+        f"- {reason}: {count}"
+        for reason, count in reason_counts.most_common()
+    )
+
+    report += ["", "## Case-by-case diagnosis", ""]
+    for decision in blocked_decisions:
+        case_candidates = candidates_by_case[decision.case_id]
+        statuses = Counter(c.status.value for c in case_candidates)
+        reasons = Counter(
+            reason
+            for c in case_candidates
+            for reason in c.rejection_reasons
+        )
+        report += [
+            f"### {decision.case_id}",
+            "",
+            f"- Objective: {decision.objective}",
+            f"- Requested budget: ${decision.requested_budget_usd}",
+            f"- Unallocated budget: ${decision.unallocated_budget_usd}",
+            f"- Decision explanation: {decision.explanation}",
+            f"- Candidate count: {len(case_candidates)}",
+            f"- Candidate statuses: {dict(statuses)}",
+        ]
+        if reasons:
+            report.append("- Reasons:")
+            report.extend(f"  - {reason}: {count}" for reason, count in reasons.most_common())
+        else:
+            report.append("- Reasons: none recorded")
+        report.append("")
+
+    (args.out / "blocked_case_analysis.md").write_text(
+        "\\n".join(report) + "\\n", encoding="utf-8"
+    )
+
     contract_by_case = {c.case_id: c for c in contracts}
     request_by_case = {r.case_id: r for r in data.requests}
 

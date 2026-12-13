@@ -109,3 +109,20 @@ Updated: 2026-12-12T17:11:02Z
 - Candidate and safety reports rerun with unchanged totals: 500 audited, 400 PASS (398 funded and 2 verified no-feasible), 14 pending, 44 ambiguous, 42 unavailable; all budgets conserve. Full regression: 86 tests pass. `python -m compileall -q code` and `git diff --check` pass. No `output.csv` or push.
 - Remaining creative limitation: 11 visual observation records have a directly inspected asset but lack a specific retained note; 8 ads have no media path. Semantic language compatibility remains review-required whenever a language setting is present; ASCII is not treated as proof of language.
 - Next task: Final Decision Assembly, Independent Audit and Output Generation.
+
+## Phase 1 Finalization (Stage 7 & 8)
+
+- Updated: 2026-12-13T11:45:00+05:30
+- Stage: Phase 1 Finalization complete — submission serializer (`code/campaign_ledger/submission.py`), pipeline runner (`code/submission_main.py`), strict CSV/JSON validator, multi-dimensional evaluation, manual review queue, and regression suite (`code/tests/test_submission.py`) are complete and verified.
+- Final 500-case decision & audit totals:
+  - Funded (`VALIDATED_FUNDED`): 398 (253 full-budget `allocated`, 145 `partial`; all 398 audit `pass`)
+  - Verified no-feasible (`VERIFIED_NO_FEASIBLE`): 2 (`case_429`, `case_470`; both audit `pass`)
+  - Safely blocked, pending evidence (`SAFELY_BLOCKED_PENDING_EVIDENCE`): 14 (audit `pending`; missing effective scope/ad spend cap)
+  - Safely blocked, incomplete evidence (`SAFELY_BLOCKED_EVIDENCE_INCOMPLETE`): 42 (audit `unavailable`; missing net-value economics)
+  - Review required (`REVIEW_REQUIRED`): 44 (audit `ambiguous`; counting-unit / report definition ambiguity requiring semantic review)
+  - Invalid (`INVALID`): 0
+- Output & evaluation artifacts generated:
+  - `output.csv`: 500 rows, 8 exact columns, UTF-8/LF, 0 schema/budget/unit/provenance validation errors; `comparisons_json` populated on 223 rows (763 analyzed entries, 54 proposed entries); `creative_recommendations_json` populated on 59 rows.
+  - `evaluation/evaluation.jsonl`, `evaluation/evaluation_summary.json`, `evaluation/evaluation.md`, `evaluation/manual_review_queue.json`, `evaluation/manual_review_queue.md`, `evaluation/usage_report.md` (0 provider calls, 0 tokens, USD 0).
+- Validation: `python3 -m compileall -q code`, `PYTHONPATH=code python3 -m unittest discover -s code/tests -v` (113 tests passed, 0 failed, 0 skipped), `git diff --check`, `safety_review_main.py`, and `submission_main.py` all exited 0.
+- Next task: Phase 2 / Submission Packaging (`code.zip`, `chat_transcript.zip`, `agent-trace.zip`) and final user review before any upload.

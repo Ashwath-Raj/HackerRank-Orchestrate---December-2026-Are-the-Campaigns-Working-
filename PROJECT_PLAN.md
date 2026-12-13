@@ -132,3 +132,14 @@ Current milestone: Task 05.2 unallocated-decision recovery and audit coverage co
 - Final totals: 500 requests; 398 funded decisions audit PASS; 2 verified no-feasible decisions audit PASS; 14 pending holds; 44 ambiguous; 42 unavailable for missing net-value economics. Decision statuses: 253 allocated, 145 partial, 100 blocked, 2 verified no-feasible. Every budget conserves; all funded allocations remain individually audited.
 - No Gemini request was made and active quota was not queried. The 44-case semantic queue is documented, but model use is deferred until quota and any required follow-up are deliberately established. No `output.csv` or push.
 - Regression suite: 55 tests passed. See Task 05.2 commit for code and docs updates.
+
+## Phase 1 Finalization (Stages 7 & 8 — Auditor, Serializer, Evaluation)
+
+- Completed `code/campaign_ledger/submission.py` and `code/submission_main.py`:
+  - Role-aware, deduplicated evidence provenance (`_collect_evidence_refs`) for all emitted candidates (funded and blocked), creative recommendations, and `rejected:` records.
+  - Secondary metric percentage serialization (`actual_value * 100`, `unit: "percent"`) with accurate `confirmed`/`pending`/`ambiguous`/`unavailable` status and `meets_limit` semantics.
+  - Primary metric semantics using `calculated_value` only (no raw `numerator` fallback) and real `unit`/`currency`.
+  - Wired `experiment_integrity.jsonl` (via `creative_coverage.jsonl`) and `experiment_proposals.jsonl` into `comparisons_json` without fabricating causality or deducting test costs from rollout budgets.
+  - Multi-dimensional evaluation (`evaluate_cases`) distinguishing `VALIDATED_FUNDED` (398), `VERIFIED_NO_FEASIBLE` (2), `SAFELY_BLOCKED_PENDING_EVIDENCE` (14), `SAFELY_BLOCKED_EVIDENCE_INCOMPLETE` (42), `REVIEW_REQUIRED` (44), and `INVALID` (0), plus a dedicated manual review queue (`evaluation/manual_review_queue.json`, `evaluation/manual_review_queue.md`).
+  - Strict CSV/JSON validator (`validate_rows`, `validate_csv_file`) verifying 500 rows, UTF-8/LF, exact schema, and budget conservation.
+- Regression suite: `code/tests/test_submission.py` added; full suite 113 tests pass.
