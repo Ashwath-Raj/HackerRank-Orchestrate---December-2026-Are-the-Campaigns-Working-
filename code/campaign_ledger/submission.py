@@ -566,10 +566,39 @@ def validate_csv_file(csv_path: Path, data: Any, candidates: Any, decisions: Any
     return validate_rows(parsed_rows, data, candidates, decisions)
 
 
+def _load_usage_payload(artifacts_dir: Path | None, total_cases: int) -> dict[str, Any]:
+    """Load actual Gemini usage accounting if present; otherwise report deterministic zero-call baseline."""
+    if artifacts_dir is not None:
+        usage_file = artifacts_dir / "gemini_usage.json"
+        if usage_file.is_file():
+            payload = json.loads(usage_file.read_text(encoding="utf-8"))
+            payload.setdefault("deterministic_operations", total_cases)
+            return payload
+    return {
+        "provider": "none",
+        "model": None,
+        "enabled": False,
+        "successful_requests": 0,
+        "failed_requests": 0,
+        "cache_hits": 0,
+        "retry_count": 0,
+        "analyzed_cases": 0,
+        "input_tokens": 0,
+        "output_tokens": 0,
+        "total_tokens": 0,
+        "estimated_cost_usd": 0,
+        "duration_seconds": 0.0,
+        "deterministic_operations": total_cases,
+        "errors": [],
+    }
+
+
 def write_evaluation_reports(
     evaluation_dir: Path,
     case_evals: list[dict[str, Any]],
     summary: dict[str, Any],
+    *,
+    artifacts_dir: Path | None = None,
 ) -> dict[str, Any]:
     """Write machine-readable and human-readable evaluation and usage reports."""
     summary_out = dict(summary)
@@ -654,15 +683,33 @@ def write_evaluation_reports(
     ]
     (evaluation_dir / "evaluation.md").write_text("\n".join(report), encoding="utf-8")
 
+    usage_payload = _load_usage_payload(artifacts_dir, summary_out["total_cases"])
+    (evaluation_dir / "usage_report.json").write_text(
+        json.dumps(usage_payload, ensure_ascii=False, indent=2, sort_keys=True) + "\n",
+        encoding="utf-8",
+    )
+
+    def _fmt(v: Any) -> str:
+        return "unavailable" if v is None else str(v)
+
     usage = [
         "# Model usage report",
         "",
-        "- Provider calls: 0",
-        "- Prompt tokens: 0",
-        "- Completion tokens: 0",
-        "- Total tokens: 0",
-        "- Cost: USD 0",
-        "- Basis: this deterministic execution invoked no external model provider. These are measured zeroes for this run.",
+        f"- Gemini enabled: {usage_payload['enabled']}",
+        f"- Provider: {usage_payload['provider']}",
+        f"- Model: {_fmt(usage_payload['model'])}",
+        f"- Successful provider calls: {usage_payload['successful_requests']}",
+        f"- Failed provider calls: {usage_payload['failed_requests']}",
+        f"- Cache hits: {usage_payload['cache_hits']}",
+        f"- Retries: {usage_payload['retry_count']}",
+        f"- Cases semantically analyzed: {usage_payload['analyzed_cases']}",
+        f"- Input tokens: {_fmt(usage_payload['input_tokens'])}",
+        f"- Output tokens: {_fmt(usage_payload['output_tokens'])}",
+        f"- Total tokens: {_fmt(usage_payload['total_tokens'])}",
+        f"- Estimated cost (USD): {_fmt(usage_payload['estimated_cost_usd'])}",
+        f"- Duration (seconds): {usage_payload['duration_seconds']}",
+        f"- Deterministic Python operations: {usage_payload['deterministic_operations']}",
+        "- Basis: actual SDK usage metadata when Gemini is enabled; measured zeroes when disabled.",
         "",
     ]
     (evaluation_dir / "usage_report.md").write_text("\n".join(usage), encoding="utf-8")

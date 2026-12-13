@@ -101,7 +101,7 @@ def main() -> int:
             raise SystemExit("REJECTED: written CSV schema/row count mismatch")
 
     case_evals, summary = evaluate_cases(rows, data, candidates, decisions, fresh)
-    summary = write_evaluation_reports(a.evaluation, case_evals, summary)
+    summary = write_evaluation_reports(a.evaluation, case_evals, summary, artifacts_dir=a.artifacts)
     verdicts = summary["verdict_counts"]
 
     print(

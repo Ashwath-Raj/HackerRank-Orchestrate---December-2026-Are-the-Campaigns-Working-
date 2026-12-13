@@ -133,3 +133,10 @@ Updated: 2026-12-12T17:11:02Z
 - Implemented standalone `code/evaluation/main.py` reusing `parse_csv_rows`, `validate_rows`, `evaluate_cases`, and `write_evaluation_reports` from `campaign_ledger/submission.py`.
 - Updated `code/README.md` with the single canonical reproduction command (`python3 code/main.py --dataset dataset --artifacts internal-artifacts --output output.csv --evaluation evaluation`) and explicit distinction of all 5 decision verdicts.
 - Verification: `compileall` (0), `unittest` (117/117 passed), `git diff --check` (0), `PYTHONHASHSEED=1` vs `77` (`CSV_IDENTICAL=true`, `EVAL_IDENTICAL=true`).
+
+### Gemini Semantic Integration Update
+- Updated: 2026-12-13T12:30:00+05:30
+- Added `code/campaign_ledger/gemini_client.py` (`google-genai` SDK client with SQLite SHA-256 caching, bounded retries, timeouts, and `UsageTracker`), `code/campaign_ledger/semantic_analysis.py` (strict `SemanticProposal` schema/provenance/safety validation), and `code/semantic_main.py`.
+- Integrated `--enable-gemini`, `--gemini-max-cases`, and `--gemini-cache` into `code/main.py` while keeping offline deterministic mode as the default (`provider="none"`, 0 API calls).
+- Added `evaluation/usage_report.json` alongside `evaluation/usage_report.md` and `evaluation/ai_vs_deterministic.md`.
+- Mocked unit tests: 122/122 passing.

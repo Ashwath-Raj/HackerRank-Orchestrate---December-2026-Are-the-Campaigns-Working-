@@ -1,1 +1,3 @@
-# CAMPAIGN LEDGER uses Python 3.11+ standard library only (no external packages required).
+# Offline deterministic mode requires Python 3.11+ standard library only.
+# Optional Gemini semantic reasoning (--enable-gemini) requires:
+google-genai>=1.0.0

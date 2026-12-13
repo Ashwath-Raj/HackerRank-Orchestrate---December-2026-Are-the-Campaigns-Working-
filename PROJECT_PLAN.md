@@ -144,3 +144,4 @@ Current milestone: Task 05.2 unallocated-decision recovery and audit coverage co
   - Strict CSV/JSON validator (`validate_rows`, `validate_csv_file`) verifying 500 rows, UTF-8/LF, exact schema, and budget conservation.
 - Regression suite: `code/tests/test_submission.py` added; full suite 113 tests pass.
 - Stage 7/8 Final Integration complete: unified `code/main.py` and standalone `code/evaluation/main.py` implemented, tested (117/117 passing), and verified byte-for-byte identical across `PYTHONHASHSEED=1` and `PYTHONHASHSEED=77`.
+- Gemini AI Integration complete: `gemini_client.py` (`google-genai` SDK), `semantic_analysis.py` (strict schema/provenance/financial-safety validation), `semantic_main.py`, `--enable-gemini` in `code/main.py`, `usage_report.json`/`usage_report.md`, and `ai_vs_deterministic.md`.

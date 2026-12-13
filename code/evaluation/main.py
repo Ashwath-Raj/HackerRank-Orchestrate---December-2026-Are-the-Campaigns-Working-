@@ -51,7 +51,7 @@ def main() -> int:
         return 1
 
     case_evals, summary = evaluate_cases(parsed_rows, data, candidates, decisions, fresh)
-    summary = write_evaluation_reports(args.evaluation, case_evals, summary)
+    summary = write_evaluation_reports(args.evaluation, case_evals, summary, artifacts_dir=args.artifacts)
     if summary["verdict_counts"].get("INVALID", 0) > 0:
         print(f"REJECTED evaluation: invalid cases found: {summary['verdict_counts']}", file=sys.stderr)
         return 1

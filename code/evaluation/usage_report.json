@@ -1,0 +1,19 @@
+{
+  "analyzed_cases": 4,
+  "cache_hits": 0,
+  "deterministic_operations": 500,
+  "duration_seconds": 118.87,
+  "enabled": true,
+  "errors": [
+    "ServerError"
+  ],
+  "estimated_cost_usd": null,
+  "failed_requests": 1,
+  "input_tokens": 1226,
+  "model": "gemini-3.8-flash",
+  "output_tokens": 1135,
+  "provider": "google-genai",
+  "retry_count": 2,
+  "successful_requests": 4,
+  "total_tokens": 4384
+}
