@@ -81,22 +81,28 @@ class UsageTracker:
     analyzed_cases: int = 0
     input_tokens: int | None = 0
     output_tokens: int | None = 0
+    thoughts_tokens: int | None = 0
     total_tokens: int | None = 0
     estimated_cost_usd: float | None = None
     duration_seconds: float = 0.0
     deterministic_operations: int = 0
     errors: list[str] = field(default_factory=list)
 
-    def record_tokens(self, inp: int | None, out: int | None, tot: int | None) -> None:
+    def record_tokens(self, inp: int | None, out: int | None, thoughts: int | None, tot: int | None) -> None:
         if inp is None or out is None or tot is None:
             self.input_tokens = None
             self.output_tokens = None
+            self.thoughts_tokens = None if thoughts is None else self.thoughts_tokens
             self.total_tokens = None
             return
         if self.input_tokens is not None:
             self.input_tokens += inp
         if self.output_tokens is not None:
             self.output_tokens += out
+        if thoughts is None:
+            self.thoughts_tokens = None
+        elif self.thoughts_tokens is not None:
+            self.thoughts_tokens += thoughts
         if self.total_tokens is not None:
             self.total_tokens += tot
 
@@ -112,6 +118,7 @@ class UsageTracker:
             "analyzed_cases": self.analyzed_cases,
             "input_tokens": self.input_tokens,
             "output_tokens": self.output_tokens,
+            "thoughts_tokens": self.thoughts_tokens,
             "total_tokens": self.total_tokens,
             "estimated_cost_usd": self.estimated_cost_usd,
             "duration_seconds": round(self.duration_seconds, 4),
@@ -127,6 +134,7 @@ class GeminiCallResult:
     cached: bool
     input_tokens: int | None
     output_tokens: int | None
+    thoughts_tokens: int | None
     total_tokens: int | None
 
 
@@ -179,8 +187,11 @@ class GeminiClient:
     def _init_cache(self, conn: sqlite3.Connection) -> None:
         conn.execute(
             "CREATE TABLE IF NOT EXISTS gemini_cache "
-            "(hash TEXT PRIMARY KEY, model TEXT, response TEXT, input_tokens INTEGER, output_tokens INTEGER, total_tokens INTEGER)"
+            "(hash TEXT PRIMARY KEY, model TEXT, response TEXT, input_tokens INTEGER, output_tokens INTEGER, thoughts_tokens INTEGER, total_tokens INTEGER)"
         )
+        cols = {row[1] for row in conn.execute("PRAGMA table_info(gemini_cache)").fetchall()}
+        if "thoughts_tokens" not in cols:
+            conn.execute("ALTER TABLE gemini_cache ADD COLUMN thoughts_tokens INTEGER")
 
     def generate_json(
         self,
@@ -198,7 +209,7 @@ class GeminiClient:
             self._init_cache(conn)
             if use_cache:
                 row = conn.execute(
-                    "SELECT response, model, input_tokens, output_tokens, total_tokens FROM gemini_cache WHERE hash = ?",
+                    "SELECT response, model, input_tokens, output_tokens, thoughts_tokens, total_tokens FROM gemini_cache WHERE hash = ?",
                     (digest,),
                 ).fetchone()
                 if row is not None:
@@ -210,7 +221,8 @@ class GeminiClient:
                         cached=True,
                         input_tokens=row[2],
                         output_tokens=row[3],
-                        total_tokens=row[4],
+                        thoughts_tokens=row[4],
+                        total_tokens=row[5],
                     )
 
             client = self._get_sdk_client()
@@ -233,23 +245,25 @@ class GeminiClient:
                     usage = getattr(resp, "usage_metadata", None)
                     inp = getattr(usage, "prompt_token_count", None) if usage is not None else None
                     out = getattr(usage, "candidates_token_count", None) if usage is not None else None
+                    thoughts = getattr(usage, "thoughts_token_count", None) if usage is not None else None
                     tot = getattr(usage, "total_token_count", None) if usage is not None else None
 
                     conn.execute(
-                        "INSERT OR REPLACE INTO gemini_cache VALUES (?, ?, ?, ?, ?, ?)",
-                        (digest, self.model, text, inp, out, tot),
+                        "INSERT OR REPLACE INTO gemini_cache VALUES (?, ?, ?, ?, ?, ?, ?)",
+                        (digest, self.model, text, inp, out, thoughts, tot),
                     )
                     conn.commit()
                     if tracker is not None:
                         tracker.successful_requests += 1
                         tracker.duration_seconds += time.monotonic() - start
-                        tracker.record_tokens(inp, out, tot)
+                        tracker.record_tokens(inp, out, thoughts, tot)
                     return GeminiCallResult(
                         text=text,
                         model=self.model,
                         cached=False,
                         input_tokens=inp,
                         output_tokens=out,
+                        thoughts_tokens=thoughts,
                         total_tokens=tot,
                     )
                 except Exception as exc:

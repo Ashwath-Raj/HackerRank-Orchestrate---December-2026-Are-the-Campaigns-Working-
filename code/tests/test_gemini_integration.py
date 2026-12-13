@@ -21,9 +21,11 @@ from campaign_ledger.gemini_client import (
 )
 from campaign_ledger.semantic_analysis import (
     SemanticValidationError,
+    build_semantic_tasks,
     run_semantic_analysis,
     validate_semantic_proposal,
 )
+from campaign_ledger.submission import write_evaluation_reports
 
 
 class _FakeSDKModels:
@@ -92,7 +94,12 @@ class GeminiClientTests(unittest.TestCase):
             sdk = _FakeSDKClient(
                 lambda _c, _k: SimpleNamespace(
                     text='{"ok": true}',
-                    usage_metadata=SimpleNamespace(prompt_token_count=120, candidates_token_count=30, total_token_count=150),
+                    usage_metadata=SimpleNamespace(
+                        prompt_token_count=4,
+                        candidates_token_count=1,
+                        thoughts_token_count=49,
+                        total_token_count=54,
+                    ),
                 )
             )
             client = GeminiClient(api_key="k", model="gemini-test", cache_path=cache, sdk_client=sdk)
@@ -104,9 +111,39 @@ class GeminiClientTests(unittest.TestCase):
             self.assertEqual(sdk.models.calls, 1)
             self.assertEqual(tracker.successful_requests, 1)
             self.assertEqual(tracker.cache_hits, 1)
-            self.assertEqual(tracker.input_tokens, 120)
-            self.assertEqual(tracker.output_tokens, 30)
-            self.assertEqual(tracker.total_tokens, 150)
+            self.assertEqual(tracker.input_tokens, 4)
+            self.assertEqual(tracker.output_tokens, 1)
+            self.assertEqual(tracker.thoughts_tokens, 49)
+            self.assertEqual(tracker.total_tokens, 54)
+            self.assertEqual(r2.thoughts_tokens, 49)
+            self.assertEqual(r2.total_tokens, 54)
+
+            # Verify usage_report.json and usage_report.md represent thoughts_tokens accurately
+            artifacts_dir = Path(td) / "artifacts"
+            eval_dir = Path(td) / "eval"
+            artifacts_dir.mkdir()
+            (artifacts_dir / "gemini_usage.json").write_text(json.dumps(tracker.to_dict()), encoding="utf-8")
+            write_evaluation_reports(
+                eval_dir,
+                [],
+                {
+                    "total_cases": 1,
+                    "verdict_counts": {},
+                    "blocker_category_counts": {},
+                    "audit_status_counts": {},
+                    "decision_status_counts": {},
+                    "candidate_status_counts": {},
+                    "top_rejection_reasons": {},
+                    "manual_review_cases": [],
+                },
+                artifacts_dir=artifacts_dir,
+            )
+            usage_json = json.loads((eval_dir / "usage_report.json").read_text(encoding="utf-8"))
+            self.assertEqual(usage_json["thoughts_tokens"], 49)
+            self.assertEqual(usage_json["total_tokens"], 54)
+            usage_md = (eval_dir / "usage_report.md").read_text(encoding="utf-8")
+            self.assertIn("Thoughts tokens: 49", usage_md)
+            self.assertIn("Total tokens: 54", usage_md)
 
 
 class SemanticSafetyBoundaryTests(unittest.TestCase):
@@ -180,6 +217,102 @@ class SemanticSafetyBoundaryTests(unittest.TestCase):
                 execution_id="e1",
                 cached=False,
             )
+        # Top-level forbidden key (AUDIT-01)
+        with self.assertRaises(SemanticValidationError):
+            validate_semantic_proposal(
+                self._valid_payload(allocation_usd=50),
+                expected_case_id="case_55",
+                expected_category="ambiguous_campaign_interpretation",
+                allowed_evidence_ids=allowed,
+                model_id="m",
+                execution_id="e1",
+                cached=False,
+            )
+        # Unexpected top-level extra field (AUDIT-01)
+        with self.assertRaises(SemanticValidationError):
+            validate_semantic_proposal(
+                self._valid_payload(extra_field="unexpected"),
+                expected_case_id="case_55",
+                expected_category="ambiguous_campaign_interpretation",
+                allowed_evidence_ids=allowed,
+                model_id="m",
+                execution_id="e1",
+                cached=False,
+            )
+        # Nested forbidden key inside list (AUDIT-01)
+        with self.assertRaises(SemanticValidationError):
+            validate_semantic_proposal(
+                self._valid_payload(
+                    structured_conclusion={
+                        "summary": "ok",
+                        "key_points": [{"net_value_usd": 10}],
+                        "missing_information": [],
+                    }
+                ),
+                expected_case_id="case_55",
+                expected_category="ambiguous_campaign_interpretation",
+                allowed_evidence_ids=allowed,
+                model_id="m",
+                execution_id="e1",
+                cached=False,
+            )
+        # Valid response with exact permitted keys
+        ok = validate_semantic_proposal(
+            self._valid_payload(),
+            expected_case_id="case_55",
+            expected_category="ambiguous_campaign_interpretation",
+            allowed_evidence_ids=allowed,
+            model_id="m",
+            execution_id="e1",
+            cached=False,
+        )
+        self.assertEqual(ok.case_id, "case_55")
+
+    def test_max_cases_limits_unique_cases_preserving_all_categories(self):
+        with tempfile.TemporaryDirectory() as td:
+            artifacts = Path(td)
+            (artifacts / "blocker_analysis.json").write_text(
+                json.dumps(
+                    {
+                        "unallocated_cases": [
+                            {"case_id": "case_a", "classification": "REVIEW_REQUIRED", "rejection_reasons": [], "root_cause": "amb"},
+                            {"case_id": "case_b", "classification": "REVIEW_REQUIRED", "rejection_reasons": [], "root_cause": "amb"},
+                        ]
+                    }
+                ),
+                encoding="utf-8",
+            )
+            (artifacts / "creative_recommendations.jsonl").write_text(
+                json.dumps({"case_id": "case_a", "ad_id": "ad_1", "evidence_references": ["media/x.jpg"]}) + "\n",
+                encoding="utf-8",
+            )
+            (artifacts / "creative_coverage.jsonl").write_text(
+                json.dumps({"case_id": "case_a", "completed_comparison_required": True, "comparison_ids": ["ab_1"]}) + "\n",
+                encoding="utf-8",
+            )
+            data = SimpleNamespace(
+                requests=(
+                    SimpleNamespace(case_id="case_a", objective="cpo", success_event="ev", secondary_metric="sec", question="q"),
+                    SimpleNamespace(case_id="case_b", objective="cpo", success_event="ev", secondary_metric="sec", question="q"),
+                )
+            )
+            all_tasks = build_semantic_tasks(data, artifacts, max_cases=None)
+            self.assertEqual(len(all_tasks), 4)
+            # Limit 1 selects case_a and retains all 3 of its categories
+            lim1 = build_semantic_tasks(data, artifacts, max_cases=1)
+            self.assertEqual(len(lim1), 3)
+            self.assertEqual({t["case_id"] for t in lim1}, {"case_a"})
+            self.assertEqual(
+                {t["analysis_category"] for t in lim1},
+                {"ambiguous_campaign_interpretation", "creative_semantic_analysis", "evidence_synthesis"},
+            )
+            # Stable selection across repeated runs
+            self.assertEqual(lim1, build_semantic_tasks(data, artifacts, max_cases=1))
+            # Limit 0 returns empty
+            self.assertEqual(build_semantic_tasks(data, artifacts, max_cases=0), [])
+            # Negative limit raises ValueError
+            with self.assertRaises(ValueError):
+                build_semantic_tasks(data, artifacts, max_cases=-1)
 
     def test_mocked_semantic_pipeline_and_cache_determinism(self):
         with tempfile.TemporaryDirectory() as td:

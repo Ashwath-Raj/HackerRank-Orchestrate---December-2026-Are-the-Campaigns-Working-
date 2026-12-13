@@ -143,6 +143,14 @@ def validate_semantic_proposal(
         "uncertainty",
         "confidence",
     }
+    forbidden_anywhere = _has_forbidden_keys(payload)
+    if forbidden_anywhere:
+        raise SemanticValidationError(f"forbidden financial/override field in response: {forbidden_anywhere}")
+
+    extra = set(payload.keys()) - required
+    if extra:
+        raise SemanticValidationError(f"unexpected top-level fields: {sorted(extra)}")
+
     missing = required - set(payload.keys())
     if missing:
         raise SemanticValidationError(f"missing required fields: {sorted(missing)}")
@@ -326,8 +334,21 @@ def build_semantic_tasks(
             }
         )
 
-    if max_cases is not None and max_cases >= 0:
-        return tasks[:max_cases]
+    if max_cases is not None:
+        if max_cases < 0:
+            raise ValueError("max_cases must be non-negative")
+        if max_cases == 0:
+            return []
+        selected_case_ids: list[str] = []
+        selected_set: set[str] = set()
+        for task in tasks:
+            cid = task["case_id"]
+            if cid not in selected_set:
+                if len(selected_case_ids) >= max_cases:
+                    continue
+                selected_case_ids.append(cid)
+                selected_set.add(cid)
+        return [task for task in tasks if task["case_id"] in selected_set]
     return tasks
 
 

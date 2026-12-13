@@ -9,7 +9,7 @@ Deterministic, cutoff-aware campaign allocation agent, optional Gemini semantic 
 1. `creative_main.py`: Deterministic media, video-segment, and A/B comparison extraction.
 2. `safety_review_main.py`: Independent cutoff-aware safety audit across all 500 cases.
 3. `blocker_analysis_main.py`: Reconciles all 102 unallocated cases and verifies zero optimizer misses.
-4. `semantic_main.py` *(optional, `--enable-gemini`)*: Runs bounded, SHA-256-cached Gemini semantic analysis (`google-genai` SDK) over ambiguous (`REVIEW_REQUIRED`), creative, and multi-source synthesis tasks, validating every JSON response against strict schema, allowed `evidence_ids`, and forbidden financial/override rules.
+4. `semantic_main.py` *(optional, `--enable-gemini`)*: Runs bounded, SHA-256-cached Gemini semantic analysis (`google-genai` SDK) over ambiguous (`REVIEW_REQUIRED`), creative, and multi-source synthesis tasks (`--gemini-max-cases` limits unique case IDs while retaining all eligible categories per selected case), validating every JSON response against strict schema, allowed `evidence_ids`, and forbidden financial/override rules.
 5. `submission_main.py`: Serializes and validates `output.csv` against `dataset/output_json.md`.
 6. `evaluation/main.py`: Independently validates `output.csv` and writes 5-dimension evaluation and API usage reports (`evaluation.md`, `usage_report.md`, `usage_report.json`).
 

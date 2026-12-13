@@ -24,7 +24,12 @@ def main() -> int:
     parser.add_argument("--dataset", type=Path, default=Path("dataset"))
     parser.add_argument("--artifacts", type=Path, default=Path("internal-artifacts"))
     parser.add_argument("--cache", type=Path, default=None, help="SQLite cache path (default: <artifacts>/gemini_cache.sqlite)")
-    parser.add_argument("--max-cases", type=int, default=None, help="Maximum semantic tasks to run")
+    parser.add_argument(
+        "--max-cases",
+        type=int,
+        default=None,
+        help="Maximum unique case IDs to send to Gemini (retains all eligible categories per selected case)",
+    )
     parser.add_argument("--no-cache", action="store_true", help="Bypass cached Gemini responses")
     args = parser.parse_args()
 

@@ -1,0 +1,1339 @@
+[
+  {
+    "audit_status": "unavailable",
+    "blocker_category": "missing_economic_inputs",
+    "case_id": "case_36",
+    "evidenced_candidate_count": 2,
+    "objective": "net_value",
+    "rejection_reasons": [
+      "Net value requires an explicit contribution basis and incentive treatment; missing inputs remain unset",
+      "Per-ad contribution and per-outcome incentive basis must both be explicit",
+      "incentive cost or explicit no-incentive rule"
+    ],
+    "unresolved_question": "Provide explicit per-outcome contribution and incentive basis for net-value calculation (Net value requires an explicit contribution basis and incentive treatment; missing inputs remain unset; Per-ad contribution and per-outcome incentive basis must both be explicit; incentive cost or explicit no-incentive rule).",
+    "verdict": "SAFELY_BLOCKED_EVIDENCE_INCOMPLETE"
+  },
+  {
+    "audit_status": "pending",
+    "blocker_category": "pending_effective_spend_cap",
+    "case_id": "case_38",
+    "evidenced_candidate_count": 2,
+    "objective": "cost_per_outcome",
+    "rejection_reasons": [
+      "No effective scope/ad spend limit is established"
+    ],
+    "unresolved_question": "Await effective scope/ad spend cap or pending measurement at cutoff (No effective scope/ad spend limit is established).",
+    "verdict": "SAFELY_BLOCKED_PENDING_EVIDENCE"
+  },
+  {
+    "audit_status": "unavailable",
+    "blocker_category": "missing_economic_inputs",
+    "case_id": "case_44",
+    "evidenced_candidate_count": 2,
+    "objective": "net_value",
+    "rejection_reasons": [
+      "Net value requires an explicit contribution basis and incentive treatment; missing inputs remain unset",
+      "Per-ad contribution and per-outcome incentive basis must both be explicit",
+      "incentive cost or explicit no-incentive rule"
+    ],
+    "unresolved_question": "Provide explicit per-outcome contribution and incentive basis for net-value calculation (Net value requires an explicit contribution basis and incentive treatment; missing inputs remain unset; Per-ad contribution and per-outcome incentive basis must both be explicit; incentive cost or explicit no-incentive rule).",
+    "verdict": "SAFELY_BLOCKED_EVIDENCE_INCOMPLETE"
+  },
+  {
+    "audit_status": "ambiguous",
+    "blocker_category": "ambiguous_counting_unit_or_definition",
+    "case_id": "case_55",
+    "evidenced_candidate_count": 2,
+    "objective": "cost_per_outcome",
+    "rejection_reasons": [
+      "Outcome report definition does not establish the contract counting unit"
+    ],
+    "unresolved_question": "Confirm whether the outcome report definition/window satisfies the contract counting unit and success event (Outcome report definition does not establish the contract counting unit).",
+    "verdict": "REVIEW_REQUIRED"
+  },
+  {
+    "audit_status": "unavailable",
+    "blocker_category": "missing_economic_inputs",
+    "case_id": "case_67",
+    "evidenced_candidate_count": 2,
+    "objective": "net_value",
+    "rejection_reasons": [
+      "Net value requires an explicit contribution basis and incentive treatment; missing inputs remain unset",
+      "Per-ad contribution and per-outcome incentive basis must both be explicit",
+      "incentive cost or explicit no-incentive rule",
+      "per-outcome contribution/value with unit"
+    ],
+    "unresolved_question": "Provide explicit per-outcome contribution and incentive basis for net-value calculation (Net value requires an explicit contribution basis and incentive treatment; missing inputs remain unset; Per-ad contribution and per-outcome incentive basis must both be explicit; incentive cost or explicit no-incentive rule).",
+    "verdict": "SAFELY_BLOCKED_EVIDENCE_INCOMPLETE"
+  },
+  {
+    "audit_status": "ambiguous",
+    "blocker_category": "ambiguous_counting_unit_or_definition",
+    "case_id": "case_76",
+    "evidenced_candidate_count": 2,
+    "objective": "cost_per_outcome",
+    "rejection_reasons": [
+      "Outcome report definition does not establish the contract counting unit"
+    ],
+    "unresolved_question": "Confirm whether the outcome report definition/window satisfies the contract counting unit and success event (Outcome report definition does not establish the contract counting unit).",
+    "verdict": "REVIEW_REQUIRED"
+  },
+  {
+    "audit_status": "ambiguous",
+    "blocker_category": "ambiguous_counting_unit_or_definition",
+    "case_id": "case_77",
+    "evidenced_candidate_count": 2,
+    "objective": "cost_per_outcome",
+    "rejection_reasons": [
+      "Outcome report definition does not establish the contract counting unit"
+    ],
+    "unresolved_question": "Confirm whether the outcome report definition/window satisfies the contract counting unit and success event (Outcome report definition does not establish the contract counting unit).",
+    "verdict": "REVIEW_REQUIRED"
+  },
+  {
+    "audit_status": "unavailable",
+    "blocker_category": "missing_economic_inputs",
+    "case_id": "case_81",
+    "evidenced_candidate_count": 2,
+    "objective": "net_value",
+    "rejection_reasons": [
+      "Net value requires an explicit contribution basis and incentive treatment; missing inputs remain unset",
+      "Per-ad contribution and per-outcome incentive basis must both be explicit",
+      "incentive cost or explicit no-incentive rule",
+      "per-outcome contribution/value with unit"
+    ],
+    "unresolved_question": "Provide explicit per-outcome contribution and incentive basis for net-value calculation (Net value requires an explicit contribution basis and incentive treatment; missing inputs remain unset; Per-ad contribution and per-outcome incentive basis must both be explicit; incentive cost or explicit no-incentive rule).",
+    "verdict": "SAFELY_BLOCKED_EVIDENCE_INCOMPLETE"
+  },
+  {
+    "audit_status": "ambiguous",
+    "blocker_category": "ambiguous_counting_unit_or_definition",
+    "case_id": "case_121",
+    "evidenced_candidate_count": 3,
+    "objective": "cost_per_outcome",
+    "rejection_reasons": [
+      "Outcome report definition does not establish the contract counting unit"
+    ],
+    "unresolved_question": "Confirm whether the outcome report definition/window satisfies the contract counting unit and success event (Outcome report definition does not establish the contract counting unit).",
+    "verdict": "REVIEW_REQUIRED"
+  },
+  {
+    "audit_status": "ambiguous",
+    "blocker_category": "ambiguous_counting_unit_or_definition",
+    "case_id": "case_126",
+    "evidenced_candidate_count": 2,
+    "objective": "cost_per_outcome",
+    "rejection_reasons": [
+      "Outcome report definition does not establish the contract counting unit"
+    ],
+    "unresolved_question": "Confirm whether the outcome report definition/window satisfies the contract counting unit and success event (Outcome report definition does not establish the contract counting unit).",
+    "verdict": "REVIEW_REQUIRED"
+  },
+  {
+    "audit_status": "ambiguous",
+    "blocker_category": "ambiguous_counting_unit_or_definition",
+    "case_id": "case_128",
+    "evidenced_candidate_count": 2,
+    "objective": "max_confirmed_outcomes",
+    "rejection_reasons": [
+      "At least one eligible delivery measurement is pending",
+      "Outcome report definition does not establish the contract counting unit"
+    ],
+    "unresolved_question": "Confirm whether the outcome report definition/window satisfies the contract counting unit and success event (At least one eligible delivery measurement is pending; Outcome report definition does not establish the contract counting unit).",
+    "verdict": "REVIEW_REQUIRED"
+  },
+  {
+    "audit_status": "ambiguous",
+    "blocker_category": "ambiguous_counting_unit_or_definition",
+    "case_id": "case_131",
+    "evidenced_candidate_count": 2,
+    "objective": "max_confirmed_outcomes",
+    "rejection_reasons": [
+      "Outcome report definition does not establish the contract counting unit"
+    ],
+    "unresolved_question": "Confirm whether the outcome report definition/window satisfies the contract counting unit and success event (Outcome report definition does not establish the contract counting unit).",
+    "verdict": "REVIEW_REQUIRED"
+  },
+  {
+    "audit_status": "ambiguous",
+    "blocker_category": "ambiguous_counting_unit_or_definition",
+    "case_id": "case_132",
+    "evidenced_candidate_count": 2,
+    "objective": "max_confirmed_outcomes",
+    "rejection_reasons": [
+      "Outcome report definition does not establish the contract counting unit"
+    ],
+    "unresolved_question": "Confirm whether the outcome report definition/window satisfies the contract counting unit and success event (Outcome report definition does not establish the contract counting unit).",
+    "verdict": "REVIEW_REQUIRED"
+  },
+  {
+    "audit_status": "ambiguous",
+    "blocker_category": "ambiguous_counting_unit_or_definition",
+    "case_id": "case_148",
+    "evidenced_candidate_count": 2,
+    "objective": "cost_per_outcome",
+    "rejection_reasons": [
+      "Effective candidate spend limit is zero",
+      "Outcome report definition does not establish the contract counting unit"
+    ],
+    "unresolved_question": "Confirm whether the outcome report definition/window satisfies the contract counting unit and success event (Effective candidate spend limit is zero; Outcome report definition does not establish the contract counting unit).",
+    "verdict": "REVIEW_REQUIRED"
+  },
+  {
+    "audit_status": "unavailable",
+    "blocker_category": "missing_economic_inputs",
+    "case_id": "case_150",
+    "evidenced_candidate_count": 3,
+    "objective": "net_value",
+    "rejection_reasons": [
+      "Net value requires an explicit contribution basis and incentive treatment; missing inputs remain unset",
+      "Per-ad contribution and per-outcome incentive basis must both be explicit",
+      "incentive cost or explicit no-incentive rule",
+      "per-outcome contribution/value with unit"
+    ],
+    "unresolved_question": "Provide explicit per-outcome contribution and incentive basis for net-value calculation (Net value requires an explicit contribution basis and incentive treatment; missing inputs remain unset; Per-ad contribution and per-outcome incentive basis must both be explicit; incentive cost or explicit no-incentive rule).",
+    "verdict": "SAFELY_BLOCKED_EVIDENCE_INCOMPLETE"
+  },
+  {
+    "audit_status": "unavailable",
+    "blocker_category": "missing_economic_inputs",
+    "case_id": "case_151",
+    "evidenced_candidate_count": 2,
+    "objective": "net_value",
+    "rejection_reasons": [
+      "Net value requires an explicit contribution basis and incentive treatment; missing inputs remain unset",
+      "Per-ad contribution and per-outcome incentive basis must both be explicit",
+      "incentive cost or explicit no-incentive rule",
+      "per-outcome contribution/value with unit"
+    ],
+    "unresolved_question": "Provide explicit per-outcome contribution and incentive basis for net-value calculation (Net value requires an explicit contribution basis and incentive treatment; missing inputs remain unset; Per-ad contribution and per-outcome incentive basis must both be explicit; incentive cost or explicit no-incentive rule).",
+    "verdict": "SAFELY_BLOCKED_EVIDENCE_INCOMPLETE"
+  },
+  {
+    "audit_status": "unavailable",
+    "blocker_category": "missing_economic_inputs",
+    "case_id": "case_155",
+    "evidenced_candidate_count": 2,
+    "objective": "net_value",
+    "rejection_reasons": [
+      "Net value requires an explicit contribution basis and incentive treatment; missing inputs remain unset",
+      "Per-ad contribution and per-outcome incentive basis must both be explicit",
+      "incentive cost or explicit no-incentive rule",
+      "per-outcome contribution/value with unit"
+    ],
+    "unresolved_question": "Provide explicit per-outcome contribution and incentive basis for net-value calculation (Net value requires an explicit contribution basis and incentive treatment; missing inputs remain unset; Per-ad contribution and per-outcome incentive basis must both be explicit; incentive cost or explicit no-incentive rule).",
+    "verdict": "SAFELY_BLOCKED_EVIDENCE_INCOMPLETE"
+  },
+  {
+    "audit_status": "unavailable",
+    "blocker_category": "missing_economic_inputs",
+    "case_id": "case_158",
+    "evidenced_candidate_count": 2,
+    "objective": "net_value",
+    "rejection_reasons": [
+      "Net value requires an explicit contribution basis and incentive treatment; missing inputs remain unset",
+      "Per-ad contribution and per-outcome incentive basis must both be explicit",
+      "incentive cost or explicit no-incentive rule"
+    ],
+    "unresolved_question": "Provide explicit per-outcome contribution and incentive basis for net-value calculation (Net value requires an explicit contribution basis and incentive treatment; missing inputs remain unset; Per-ad contribution and per-outcome incentive basis must both be explicit; incentive cost or explicit no-incentive rule).",
+    "verdict": "SAFELY_BLOCKED_EVIDENCE_INCOMPLETE"
+  },
+  {
+    "audit_status": "ambiguous",
+    "blocker_category": "ambiguous_counting_unit_or_definition",
+    "case_id": "case_162",
+    "evidenced_candidate_count": 2,
+    "objective": "cost_per_outcome",
+    "rejection_reasons": [
+      "Outcome report definition does not establish the contract counting unit"
+    ],
+    "unresolved_question": "Confirm whether the outcome report definition/window satisfies the contract counting unit and success event (Outcome report definition does not establish the contract counting unit).",
+    "verdict": "REVIEW_REQUIRED"
+  },
+  {
+    "audit_status": "ambiguous",
+    "blocker_category": "ambiguous_counting_unit_or_definition",
+    "case_id": "case_169",
+    "evidenced_candidate_count": 4,
+    "objective": "cost_per_outcome",
+    "rejection_reasons": [
+      "Effective candidate spend limit is zero",
+      "Outcome report definition does not establish the contract counting unit"
+    ],
+    "unresolved_question": "Confirm whether the outcome report definition/window satisfies the contract counting unit and success event (Effective candidate spend limit is zero; Outcome report definition does not establish the contract counting unit).",
+    "verdict": "REVIEW_REQUIRED"
+  },
+  {
+    "audit_status": "unavailable",
+    "blocker_category": "missing_economic_inputs",
+    "case_id": "case_177",
+    "evidenced_candidate_count": 2,
+    "objective": "net_value",
+    "rejection_reasons": [
+      "Net value requires an explicit contribution basis and incentive treatment; missing inputs remain unset",
+      "Per-ad contribution and per-outcome incentive basis must both be explicit",
+      "incentive cost or explicit no-incentive rule",
+      "per-outcome contribution/value with unit"
+    ],
+    "unresolved_question": "Provide explicit per-outcome contribution and incentive basis for net-value calculation (Net value requires an explicit contribution basis and incentive treatment; missing inputs remain unset; Per-ad contribution and per-outcome incentive basis must both be explicit; incentive cost or explicit no-incentive rule).",
+    "verdict": "SAFELY_BLOCKED_EVIDENCE_INCOMPLETE"
+  },
+  {
+    "audit_status": "ambiguous",
+    "blocker_category": "ambiguous_counting_unit_or_definition",
+    "case_id": "case_178",
+    "evidenced_candidate_count": 4,
+    "objective": "cost_per_outcome",
+    "rejection_reasons": [
+      "Effective candidate spend limit is zero",
+      "Outcome report definition does not establish the contract counting unit"
+    ],
+    "unresolved_question": "Confirm whether the outcome report definition/window satisfies the contract counting unit and success event (Effective candidate spend limit is zero; Outcome report definition does not establish the contract counting unit).",
+    "verdict": "REVIEW_REQUIRED"
+  },
+  {
+    "audit_status": "pending",
+    "blocker_category": "pending_effective_spend_cap",
+    "case_id": "case_179",
+    "evidenced_candidate_count": 2,
+    "objective": "max_confirmed_outcomes",
+    "rejection_reasons": [
+      "No effective scope/ad spend limit is established"
+    ],
+    "unresolved_question": "Await effective scope/ad spend cap or pending measurement at cutoff (No effective scope/ad spend limit is established).",
+    "verdict": "SAFELY_BLOCKED_PENDING_EVIDENCE"
+  },
+  {
+    "audit_status": "unavailable",
+    "blocker_category": "missing_economic_inputs",
+    "case_id": "case_180",
+    "evidenced_candidate_count": 2,
+    "objective": "net_value",
+    "rejection_reasons": [
+      "Net value requires an explicit contribution basis and incentive treatment; missing inputs remain unset",
+      "Per-ad contribution and per-outcome incentive basis must both be explicit",
+      "incentive cost or explicit no-incentive rule",
+      "per-outcome contribution/value with unit"
+    ],
+    "unresolved_question": "Provide explicit per-outcome contribution and incentive basis for net-value calculation (Net value requires an explicit contribution basis and incentive treatment; missing inputs remain unset; Per-ad contribution and per-outcome incentive basis must both be explicit; incentive cost or explicit no-incentive rule).",
+    "verdict": "SAFELY_BLOCKED_EVIDENCE_INCOMPLETE"
+  },
+  {
+    "audit_status": "unavailable",
+    "blocker_category": "missing_economic_inputs",
+    "case_id": "case_183",
+    "evidenced_candidate_count": 4,
+    "objective": "net_value",
+    "rejection_reasons": [
+      "Effective candidate spend limit is zero",
+      "Net value requires an explicit contribution basis and incentive treatment; missing inputs remain unset",
+      "Per-ad contribution and per-outcome incentive basis must both be explicit",
+      "incentive cost or explicit no-incentive rule",
+      "per-outcome contribution/value with unit"
+    ],
+    "unresolved_question": "Provide explicit per-outcome contribution and incentive basis for net-value calculation (Effective candidate spend limit is zero; Net value requires an explicit contribution basis and incentive treatment; missing inputs remain unset; Per-ad contribution and per-outcome incentive basis must both be explicit).",
+    "verdict": "SAFELY_BLOCKED_EVIDENCE_INCOMPLETE"
+  },
+  {
+    "audit_status": "ambiguous",
+    "blocker_category": "ambiguous_counting_unit_or_definition",
+    "case_id": "case_189",
+    "evidenced_candidate_count": 2,
+    "objective": "cost_per_outcome",
+    "rejection_reasons": [
+      "Outcome report definition does not establish the contract counting unit"
+    ],
+    "unresolved_question": "Confirm whether the outcome report definition/window satisfies the contract counting unit and success event (Outcome report definition does not establish the contract counting unit).",
+    "verdict": "REVIEW_REQUIRED"
+  },
+  {
+    "audit_status": "ambiguous",
+    "blocker_category": "ambiguous_counting_unit_or_definition",
+    "case_id": "case_197",
+    "evidenced_candidate_count": 2,
+    "objective": "max_confirmed_outcomes",
+    "rejection_reasons": [
+      "Outcome report definition does not establish the contract counting unit"
+    ],
+    "unresolved_question": "Confirm whether the outcome report definition/window satisfies the contract counting unit and success event (Outcome report definition does not establish the contract counting unit).",
+    "verdict": "REVIEW_REQUIRED"
+  },
+  {
+    "audit_status": "unavailable",
+    "blocker_category": "missing_economic_inputs",
+    "case_id": "case_199",
+    "evidenced_candidate_count": 2,
+    "objective": "net_value",
+    "rejection_reasons": [
+      "Net value requires an explicit contribution basis and incentive treatment; missing inputs remain unset",
+      "Per-ad contribution and per-outcome incentive basis must both be explicit",
+      "incentive cost or explicit no-incentive rule",
+      "per-outcome contribution/value with unit"
+    ],
+    "unresolved_question": "Provide explicit per-outcome contribution and incentive basis for net-value calculation (Net value requires an explicit contribution basis and incentive treatment; missing inputs remain unset; Per-ad contribution and per-outcome incentive basis must both be explicit; incentive cost or explicit no-incentive rule).",
+    "verdict": "SAFELY_BLOCKED_EVIDENCE_INCOMPLETE"
+  },
+  {
+    "audit_status": "ambiguous",
+    "blocker_category": "ambiguous_counting_unit_or_definition",
+    "case_id": "case_202",
+    "evidenced_candidate_count": 2,
+    "objective": "max_confirmed_outcomes",
+    "rejection_reasons": [
+      "Outcome report definition does not establish the contract counting unit"
+    ],
+    "unresolved_question": "Confirm whether the outcome report definition/window satisfies the contract counting unit and success event (Outcome report definition does not establish the contract counting unit).",
+    "verdict": "REVIEW_REQUIRED"
+  },
+  {
+    "audit_status": "unavailable",
+    "blocker_category": "missing_economic_inputs",
+    "case_id": "case_211",
+    "evidenced_candidate_count": 4,
+    "objective": "net_value",
+    "rejection_reasons": [
+      "Effective candidate spend limit is zero",
+      "Net value requires an explicit contribution basis and incentive treatment; missing inputs remain unset",
+      "Per-ad contribution and per-outcome incentive basis must both be explicit",
+      "incentive cost or explicit no-incentive rule",
+      "per-outcome contribution/value with unit"
+    ],
+    "unresolved_question": "Provide explicit per-outcome contribution and incentive basis for net-value calculation (Effective candidate spend limit is zero; Net value requires an explicit contribution basis and incentive treatment; missing inputs remain unset; Per-ad contribution and per-outcome incentive basis must both be explicit).",
+    "verdict": "SAFELY_BLOCKED_EVIDENCE_INCOMPLETE"
+  },
+  {
+    "audit_status": "unavailable",
+    "blocker_category": "missing_economic_inputs",
+    "case_id": "case_212",
+    "evidenced_candidate_count": 3,
+    "objective": "net_value",
+    "rejection_reasons": [
+      "Net value requires an explicit contribution basis and incentive treatment; missing inputs remain unset",
+      "Per-ad contribution and per-outcome incentive basis must both be explicit",
+      "incentive cost or explicit no-incentive rule",
+      "per-outcome contribution/value with unit"
+    ],
+    "unresolved_question": "Provide explicit per-outcome contribution and incentive basis for net-value calculation (Net value requires an explicit contribution basis and incentive treatment; missing inputs remain unset; Per-ad contribution and per-outcome incentive basis must both be explicit; incentive cost or explicit no-incentive rule).",
+    "verdict": "SAFELY_BLOCKED_EVIDENCE_INCOMPLETE"
+  },
+  {
+    "audit_status": "unavailable",
+    "blocker_category": "missing_economic_inputs",
+    "case_id": "case_222",
+    "evidenced_candidate_count": 2,
+    "objective": "net_value",
+    "rejection_reasons": [
+      "Net value requires an explicit contribution basis and incentive treatment; missing inputs remain unset",
+      "Per-ad contribution and per-outcome incentive basis must both be explicit",
+      "incentive cost or explicit no-incentive rule",
+      "per-outcome contribution/value with unit"
+    ],
+    "unresolved_question": "Provide explicit per-outcome contribution and incentive basis for net-value calculation (Net value requires an explicit contribution basis and incentive treatment; missing inputs remain unset; Per-ad contribution and per-outcome incentive basis must both be explicit; incentive cost or explicit no-incentive rule).",
+    "verdict": "SAFELY_BLOCKED_EVIDENCE_INCOMPLETE"
+  },
+  {
+    "audit_status": "unavailable",
+    "blocker_category": "missing_economic_inputs",
+    "case_id": "case_227",
+    "evidenced_candidate_count": 2,
+    "objective": "net_value",
+    "rejection_reasons": [
+      "Net value requires an explicit contribution basis and incentive treatment; missing inputs remain unset",
+      "Per-ad contribution and per-outcome incentive basis must both be explicit",
+      "incentive cost or explicit no-incentive rule",
+      "per-outcome contribution/value with unit"
+    ],
+    "unresolved_question": "Provide explicit per-outcome contribution and incentive basis for net-value calculation (Net value requires an explicit contribution basis and incentive treatment; missing inputs remain unset; Per-ad contribution and per-outcome incentive basis must both be explicit; incentive cost or explicit no-incentive rule).",
+    "verdict": "SAFELY_BLOCKED_EVIDENCE_INCOMPLETE"
+  },
+  {
+    "audit_status": "ambiguous",
+    "blocker_category": "ambiguous_counting_unit_or_definition",
+    "case_id": "case_228",
+    "evidenced_candidate_count": 2,
+    "objective": "cost_per_outcome",
+    "rejection_reasons": [
+      "Outcome report definition does not establish the contract counting unit"
+    ],
+    "unresolved_question": "Confirm whether the outcome report definition/window satisfies the contract counting unit and success event (Outcome report definition does not establish the contract counting unit).",
+    "verdict": "REVIEW_REQUIRED"
+  },
+  {
+    "audit_status": "pending",
+    "blocker_category": "pending_effective_spend_cap",
+    "case_id": "case_231",
+    "evidenced_candidate_count": 2,
+    "objective": "cost_per_outcome",
+    "rejection_reasons": [
+      "No effective scope/ad spend limit is established",
+      "Secondary metric fails its request threshold"
+    ],
+    "unresolved_question": "Await effective scope/ad spend cap or pending measurement at cutoff (No effective scope/ad spend limit is established; Secondary metric fails its request threshold).",
+    "verdict": "SAFELY_BLOCKED_PENDING_EVIDENCE"
+  },
+  {
+    "audit_status": "unavailable",
+    "blocker_category": "missing_economic_inputs",
+    "case_id": "case_243",
+    "evidenced_candidate_count": 2,
+    "objective": "net_value",
+    "rejection_reasons": [
+      "Net value requires an explicit contribution basis and incentive treatment; missing inputs remain unset",
+      "Per-ad contribution and per-outcome incentive basis must both be explicit",
+      "incentive cost or explicit no-incentive rule",
+      "per-outcome contribution/value with unit"
+    ],
+    "unresolved_question": "Provide explicit per-outcome contribution and incentive basis for net-value calculation (Net value requires an explicit contribution basis and incentive treatment; missing inputs remain unset; Per-ad contribution and per-outcome incentive basis must both be explicit; incentive cost or explicit no-incentive rule).",
+    "verdict": "SAFELY_BLOCKED_EVIDENCE_INCOMPLETE"
+  },
+  {
+    "audit_status": "ambiguous",
+    "blocker_category": "ambiguous_counting_unit_or_definition",
+    "case_id": "case_260",
+    "evidenced_candidate_count": 2,
+    "objective": "cost_per_outcome",
+    "rejection_reasons": [
+      "One or more qualifying outcome reports are pending",
+      "Outcome report definition does not establish the contract counting unit"
+    ],
+    "unresolved_question": "Confirm whether the outcome report definition/window satisfies the contract counting unit and success event (One or more qualifying outcome reports are pending; Outcome report definition does not establish the contract counting unit).",
+    "verdict": "REVIEW_REQUIRED"
+  },
+  {
+    "audit_status": "ambiguous",
+    "blocker_category": "ambiguous_counting_unit_or_definition",
+    "case_id": "case_267",
+    "evidenced_candidate_count": 2,
+    "objective": "cost_per_outcome",
+    "rejection_reasons": [
+      "Outcome report definition does not establish the contract counting unit"
+    ],
+    "unresolved_question": "Confirm whether the outcome report definition/window satisfies the contract counting unit and success event (Outcome report definition does not establish the contract counting unit).",
+    "verdict": "REVIEW_REQUIRED"
+  },
+  {
+    "audit_status": "ambiguous",
+    "blocker_category": "ambiguous_counting_unit_or_definition",
+    "case_id": "case_268",
+    "evidenced_candidate_count": 2,
+    "objective": "cost_per_outcome",
+    "rejection_reasons": [
+      "Outcome report definition does not establish the contract counting unit"
+    ],
+    "unresolved_question": "Confirm whether the outcome report definition/window satisfies the contract counting unit and success event (Outcome report definition does not establish the contract counting unit).",
+    "verdict": "REVIEW_REQUIRED"
+  },
+  {
+    "audit_status": "ambiguous",
+    "blocker_category": "ambiguous_counting_unit_or_definition",
+    "case_id": "case_272",
+    "evidenced_candidate_count": 2,
+    "objective": "max_confirmed_outcomes",
+    "rejection_reasons": [
+      "Outcome report definition does not establish the contract counting unit"
+    ],
+    "unresolved_question": "Confirm whether the outcome report definition/window satisfies the contract counting unit and success event (Outcome report definition does not establish the contract counting unit).",
+    "verdict": "REVIEW_REQUIRED"
+  },
+  {
+    "audit_status": "unavailable",
+    "blocker_category": "missing_economic_inputs",
+    "case_id": "case_273",
+    "evidenced_candidate_count": 2,
+    "objective": "net_value",
+    "rejection_reasons": [
+      "Net value requires an explicit contribution basis and incentive treatment; missing inputs remain unset",
+      "Per-ad contribution and per-outcome incentive basis must both be explicit",
+      "incentive cost or explicit no-incentive rule",
+      "per-outcome contribution/value with unit"
+    ],
+    "unresolved_question": "Provide explicit per-outcome contribution and incentive basis for net-value calculation (Net value requires an explicit contribution basis and incentive treatment; missing inputs remain unset; Per-ad contribution and per-outcome incentive basis must both be explicit; incentive cost or explicit no-incentive rule).",
+    "verdict": "SAFELY_BLOCKED_EVIDENCE_INCOMPLETE"
+  },
+  {
+    "audit_status": "ambiguous",
+    "blocker_category": "ambiguous_counting_unit_or_definition",
+    "case_id": "case_274",
+    "evidenced_candidate_count": 2,
+    "objective": "cost_per_outcome",
+    "rejection_reasons": [
+      "Outcome report definition does not establish the contract counting unit"
+    ],
+    "unresolved_question": "Confirm whether the outcome report definition/window satisfies the contract counting unit and success event (Outcome report definition does not establish the contract counting unit).",
+    "verdict": "REVIEW_REQUIRED"
+  },
+  {
+    "audit_status": "ambiguous",
+    "blocker_category": "ambiguous_counting_unit_or_definition",
+    "case_id": "case_276",
+    "evidenced_candidate_count": 2,
+    "objective": "cost_per_outcome",
+    "rejection_reasons": [
+      "Outcome report definition does not establish the contract counting unit"
+    ],
+    "unresolved_question": "Confirm whether the outcome report definition/window satisfies the contract counting unit and success event (Outcome report definition does not establish the contract counting unit).",
+    "verdict": "REVIEW_REQUIRED"
+  },
+  {
+    "audit_status": "unavailable",
+    "blocker_category": "missing_economic_inputs",
+    "case_id": "case_285",
+    "evidenced_candidate_count": 2,
+    "objective": "net_value",
+    "rejection_reasons": [
+      "Net value requires an explicit contribution basis and incentive treatment; missing inputs remain unset",
+      "Per-ad contribution and per-outcome incentive basis must both be explicit",
+      "incentive cost or explicit no-incentive rule",
+      "per-outcome contribution/value with unit"
+    ],
+    "unresolved_question": "Provide explicit per-outcome contribution and incentive basis for net-value calculation (Net value requires an explicit contribution basis and incentive treatment; missing inputs remain unset; Per-ad contribution and per-outcome incentive basis must both be explicit; incentive cost or explicit no-incentive rule).",
+    "verdict": "SAFELY_BLOCKED_EVIDENCE_INCOMPLETE"
+  },
+  {
+    "audit_status": "unavailable",
+    "blocker_category": "missing_economic_inputs",
+    "case_id": "case_296",
+    "evidenced_candidate_count": 2,
+    "objective": "net_value",
+    "rejection_reasons": [
+      "Net value requires an explicit contribution basis and incentive treatment; missing inputs remain unset",
+      "Per-ad contribution and per-outcome incentive basis must both be explicit",
+      "incentive cost or explicit no-incentive rule"
+    ],
+    "unresolved_question": "Provide explicit per-outcome contribution and incentive basis for net-value calculation (Net value requires an explicit contribution basis and incentive treatment; missing inputs remain unset; Per-ad contribution and per-outcome incentive basis must both be explicit; incentive cost or explicit no-incentive rule).",
+    "verdict": "SAFELY_BLOCKED_EVIDENCE_INCOMPLETE"
+  },
+  {
+    "audit_status": "unavailable",
+    "blocker_category": "missing_economic_inputs",
+    "case_id": "case_304",
+    "evidenced_candidate_count": 2,
+    "objective": "net_value",
+    "rejection_reasons": [
+      "Net value requires an explicit contribution basis and incentive treatment; missing inputs remain unset",
+      "Per-ad contribution and per-outcome incentive basis must both be explicit",
+      "incentive cost or explicit no-incentive rule",
+      "per-outcome contribution/value with unit"
+    ],
+    "unresolved_question": "Provide explicit per-outcome contribution and incentive basis for net-value calculation (Net value requires an explicit contribution basis and incentive treatment; missing inputs remain unset; Per-ad contribution and per-outcome incentive basis must both be explicit; incentive cost or explicit no-incentive rule).",
+    "verdict": "SAFELY_BLOCKED_EVIDENCE_INCOMPLETE"
+  },
+  {
+    "audit_status": "ambiguous",
+    "blocker_category": "ambiguous_counting_unit_or_definition",
+    "case_id": "case_305",
+    "evidenced_candidate_count": 2,
+    "objective": "cost_per_outcome",
+    "rejection_reasons": [
+      "Outcome report definition does not establish the contract counting unit"
+    ],
+    "unresolved_question": "Confirm whether the outcome report definition/window satisfies the contract counting unit and success event (Outcome report definition does not establish the contract counting unit).",
+    "verdict": "REVIEW_REQUIRED"
+  },
+  {
+    "audit_status": "ambiguous",
+    "blocker_category": "ambiguous_counting_unit_or_definition",
+    "case_id": "case_325",
+    "evidenced_candidate_count": 2,
+    "objective": "cost_per_outcome",
+    "rejection_reasons": [
+      "Outcome report definition does not establish the contract counting unit"
+    ],
+    "unresolved_question": "Confirm whether the outcome report definition/window satisfies the contract counting unit and success event (Outcome report definition does not establish the contract counting unit).",
+    "verdict": "REVIEW_REQUIRED"
+  },
+  {
+    "audit_status": "ambiguous",
+    "blocker_category": "ambiguous_counting_unit_or_definition",
+    "case_id": "case_332",
+    "evidenced_candidate_count": 2,
+    "objective": "cost_per_outcome",
+    "rejection_reasons": [
+      "Outcome report definition does not establish the contract counting unit"
+    ],
+    "unresolved_question": "Confirm whether the outcome report definition/window satisfies the contract counting unit and success event (Outcome report definition does not establish the contract counting unit).",
+    "verdict": "REVIEW_REQUIRED"
+  },
+  {
+    "audit_status": "unavailable",
+    "blocker_category": "missing_economic_inputs",
+    "case_id": "case_339",
+    "evidenced_candidate_count": 2,
+    "objective": "net_value",
+    "rejection_reasons": [
+      "Net value requires an explicit contribution basis and incentive treatment; missing inputs remain unset",
+      "Per-ad contribution and per-outcome incentive basis must both be explicit",
+      "incentive cost or explicit no-incentive rule",
+      "per-outcome contribution/value with unit"
+    ],
+    "unresolved_question": "Provide explicit per-outcome contribution and incentive basis for net-value calculation (Net value requires an explicit contribution basis and incentive treatment; missing inputs remain unset; Per-ad contribution and per-outcome incentive basis must both be explicit; incentive cost or explicit no-incentive rule).",
+    "verdict": "SAFELY_BLOCKED_EVIDENCE_INCOMPLETE"
+  },
+  {
+    "audit_status": "ambiguous",
+    "blocker_category": "ambiguous_counting_unit_or_definition",
+    "case_id": "case_355",
+    "evidenced_candidate_count": 3,
+    "objective": "cost_per_outcome",
+    "rejection_reasons": [
+      "Outcome report definition does not establish the contract counting unit"
+    ],
+    "unresolved_question": "Confirm whether the outcome report definition/window satisfies the contract counting unit and success event (Outcome report definition does not establish the contract counting unit).",
+    "verdict": "REVIEW_REQUIRED"
+  },
+  {
+    "audit_status": "ambiguous",
+    "blocker_category": "ambiguous_counting_unit_or_definition",
+    "case_id": "case_358",
+    "evidenced_candidate_count": 2,
+    "objective": "cost_per_outcome",
+    "rejection_reasons": [
+      "Outcome report definition does not establish the contract counting unit"
+    ],
+    "unresolved_question": "Confirm whether the outcome report definition/window satisfies the contract counting unit and success event (Outcome report definition does not establish the contract counting unit).",
+    "verdict": "REVIEW_REQUIRED"
+  },
+  {
+    "audit_status": "pending",
+    "blocker_category": "pending_effective_spend_cap",
+    "case_id": "case_360",
+    "evidenced_candidate_count": 2,
+    "objective": "cost_per_outcome",
+    "rejection_reasons": [
+      "No effective scope/ad spend limit is established",
+      "Secondary metric fails its request threshold"
+    ],
+    "unresolved_question": "Await effective scope/ad spend cap or pending measurement at cutoff (No effective scope/ad spend limit is established; Secondary metric fails its request threshold).",
+    "verdict": "SAFELY_BLOCKED_PENDING_EVIDENCE"
+  },
+  {
+    "audit_status": "unavailable",
+    "blocker_category": "missing_economic_inputs",
+    "case_id": "case_364",
+    "evidenced_candidate_count": 2,
+    "objective": "net_value",
+    "rejection_reasons": [
+      "Net value requires an explicit contribution basis and incentive treatment; missing inputs remain unset",
+      "Per-ad contribution and per-outcome incentive basis must both be explicit",
+      "incentive cost or explicit no-incentive rule",
+      "per-outcome contribution/value with unit"
+    ],
+    "unresolved_question": "Provide explicit per-outcome contribution and incentive basis for net-value calculation (Net value requires an explicit contribution basis and incentive treatment; missing inputs remain unset; Per-ad contribution and per-outcome incentive basis must both be explicit; incentive cost or explicit no-incentive rule).",
+    "verdict": "SAFELY_BLOCKED_EVIDENCE_INCOMPLETE"
+  },
+  {
+    "audit_status": "ambiguous",
+    "blocker_category": "ambiguous_counting_unit_or_definition",
+    "case_id": "case_380",
+    "evidenced_candidate_count": 2,
+    "objective": "cost_per_outcome",
+    "rejection_reasons": [
+      "Outcome report definition does not establish the contract counting unit"
+    ],
+    "unresolved_question": "Confirm whether the outcome report definition/window satisfies the contract counting unit and success event (Outcome report definition does not establish the contract counting unit).",
+    "verdict": "REVIEW_REQUIRED"
+  },
+  {
+    "audit_status": "ambiguous",
+    "blocker_category": "ambiguous_counting_unit_or_definition",
+    "case_id": "case_393",
+    "evidenced_candidate_count": 2,
+    "objective": "cost_per_outcome",
+    "rejection_reasons": [
+      "Outcome report definition does not establish the contract counting unit"
+    ],
+    "unresolved_question": "Confirm whether the outcome report definition/window satisfies the contract counting unit and success event (Outcome report definition does not establish the contract counting unit).",
+    "verdict": "REVIEW_REQUIRED"
+  },
+  {
+    "audit_status": "ambiguous",
+    "blocker_category": "ambiguous_counting_unit_or_definition",
+    "case_id": "case_396",
+    "evidenced_candidate_count": 3,
+    "objective": "cost_per_outcome",
+    "rejection_reasons": [
+      "Outcome report definition does not establish the contract counting unit"
+    ],
+    "unresolved_question": "Confirm whether the outcome report definition/window satisfies the contract counting unit and success event (Outcome report definition does not establish the contract counting unit).",
+    "verdict": "REVIEW_REQUIRED"
+  },
+  {
+    "audit_status": "unavailable",
+    "blocker_category": "missing_economic_inputs",
+    "case_id": "case_399",
+    "evidenced_candidate_count": 2,
+    "objective": "net_value",
+    "rejection_reasons": [
+      "Net value requires an explicit contribution basis and incentive treatment; missing inputs remain unset",
+      "Per-ad contribution and per-outcome incentive basis must both be explicit",
+      "incentive cost or explicit no-incentive rule",
+      "per-outcome contribution/value with unit"
+    ],
+    "unresolved_question": "Provide explicit per-outcome contribution and incentive basis for net-value calculation (Net value requires an explicit contribution basis and incentive treatment; missing inputs remain unset; Per-ad contribution and per-outcome incentive basis must both be explicit; incentive cost or explicit no-incentive rule).",
+    "verdict": "SAFELY_BLOCKED_EVIDENCE_INCOMPLETE"
+  },
+  {
+    "audit_status": "ambiguous",
+    "blocker_category": "ambiguous_counting_unit_or_definition",
+    "case_id": "case_400",
+    "evidenced_candidate_count": 2,
+    "objective": "cost_per_outcome",
+    "rejection_reasons": [
+      "Outcome report definition does not establish the contract counting unit"
+    ],
+    "unresolved_question": "Confirm whether the outcome report definition/window satisfies the contract counting unit and success event (Outcome report definition does not establish the contract counting unit).",
+    "verdict": "REVIEW_REQUIRED"
+  },
+  {
+    "audit_status": "ambiguous",
+    "blocker_category": "ambiguous_counting_unit_or_definition",
+    "case_id": "case_401",
+    "evidenced_candidate_count": 2,
+    "objective": "cost_per_outcome",
+    "rejection_reasons": [
+      "Outcome report definition does not establish the contract counting unit"
+    ],
+    "unresolved_question": "Confirm whether the outcome report definition/window satisfies the contract counting unit and success event (Outcome report definition does not establish the contract counting unit).",
+    "verdict": "REVIEW_REQUIRED"
+  },
+  {
+    "audit_status": "unavailable",
+    "blocker_category": "missing_economic_inputs",
+    "case_id": "case_407",
+    "evidenced_candidate_count": 2,
+    "objective": "net_value",
+    "rejection_reasons": [
+      "Net value requires an explicit contribution basis and incentive treatment; missing inputs remain unset",
+      "Per-ad contribution and per-outcome incentive basis must both be explicit",
+      "incentive cost or explicit no-incentive rule",
+      "per-outcome contribution/value with unit"
+    ],
+    "unresolved_question": "Provide explicit per-outcome contribution and incentive basis for net-value calculation (Net value requires an explicit contribution basis and incentive treatment; missing inputs remain unset; Per-ad contribution and per-outcome incentive basis must both be explicit; incentive cost or explicit no-incentive rule).",
+    "verdict": "SAFELY_BLOCKED_EVIDENCE_INCOMPLETE"
+  },
+  {
+    "audit_status": "pending",
+    "blocker_category": "pending_effective_spend_cap",
+    "case_id": "case_408",
+    "evidenced_candidate_count": 2,
+    "objective": "cost_per_outcome",
+    "rejection_reasons": [
+      "No effective scope/ad spend limit is established",
+      "Secondary metric fails its request threshold"
+    ],
+    "unresolved_question": "Await effective scope/ad spend cap or pending measurement at cutoff (No effective scope/ad spend limit is established; Secondary metric fails its request threshold).",
+    "verdict": "SAFELY_BLOCKED_PENDING_EVIDENCE"
+  },
+  {
+    "audit_status": "ambiguous",
+    "blocker_category": "ambiguous_counting_unit_or_definition",
+    "case_id": "case_409",
+    "evidenced_candidate_count": 2,
+    "objective": "cost_per_outcome",
+    "rejection_reasons": [
+      "Outcome report definition does not establish the contract counting unit"
+    ],
+    "unresolved_question": "Confirm whether the outcome report definition/window satisfies the contract counting unit and success event (Outcome report definition does not establish the contract counting unit).",
+    "verdict": "REVIEW_REQUIRED"
+  },
+  {
+    "audit_status": "ambiguous",
+    "blocker_category": "ambiguous_counting_unit_or_definition",
+    "case_id": "case_414",
+    "evidenced_candidate_count": 3,
+    "objective": "cost_per_outcome",
+    "rejection_reasons": [
+      "Outcome report definition does not establish the contract counting unit"
+    ],
+    "unresolved_question": "Confirm whether the outcome report definition/window satisfies the contract counting unit and success event (Outcome report definition does not establish the contract counting unit).",
+    "verdict": "REVIEW_REQUIRED"
+  },
+  {
+    "audit_status": "pending",
+    "blocker_category": "pending_effective_spend_cap",
+    "case_id": "case_417",
+    "evidenced_candidate_count": 2,
+    "objective": "cost_per_outcome",
+    "rejection_reasons": [
+      "No effective scope/ad spend limit is established"
+    ],
+    "unresolved_question": "Await effective scope/ad spend cap or pending measurement at cutoff (No effective scope/ad spend limit is established).",
+    "verdict": "SAFELY_BLOCKED_PENDING_EVIDENCE"
+  },
+  {
+    "audit_status": "ambiguous",
+    "blocker_category": "ambiguous_counting_unit_or_definition",
+    "case_id": "case_424",
+    "evidenced_candidate_count": 2,
+    "objective": "cost_per_outcome",
+    "rejection_reasons": [
+      "Outcome report definition does not establish the contract counting unit"
+    ],
+    "unresolved_question": "Confirm whether the outcome report definition/window satisfies the contract counting unit and success event (Outcome report definition does not establish the contract counting unit).",
+    "verdict": "REVIEW_REQUIRED"
+  },
+  {
+    "audit_status": "ambiguous",
+    "blocker_category": "ambiguous_counting_unit_or_definition",
+    "case_id": "case_441",
+    "evidenced_candidate_count": 3,
+    "objective": "cost_per_outcome",
+    "rejection_reasons": [
+      "Outcome report definition does not establish the contract counting unit"
+    ],
+    "unresolved_question": "Confirm whether the outcome report definition/window satisfies the contract counting unit and success event (Outcome report definition does not establish the contract counting unit).",
+    "verdict": "REVIEW_REQUIRED"
+  },
+  {
+    "audit_status": "unavailable",
+    "blocker_category": "missing_economic_inputs",
+    "case_id": "case_451",
+    "evidenced_candidate_count": 2,
+    "objective": "net_value",
+    "rejection_reasons": [
+      "Net value requires an explicit contribution basis and incentive treatment; missing inputs remain unset",
+      "Per-ad contribution and per-outcome incentive basis must both be explicit",
+      "incentive cost or explicit no-incentive rule",
+      "per-outcome contribution/value with unit"
+    ],
+    "unresolved_question": "Provide explicit per-outcome contribution and incentive basis for net-value calculation (Net value requires an explicit contribution basis and incentive treatment; missing inputs remain unset; Per-ad contribution and per-outcome incentive basis must both be explicit; incentive cost or explicit no-incentive rule).",
+    "verdict": "SAFELY_BLOCKED_EVIDENCE_INCOMPLETE"
+  },
+  {
+    "audit_status": "pending",
+    "blocker_category": "pending_effective_spend_cap",
+    "case_id": "case_453",
+    "evidenced_candidate_count": 2,
+    "objective": "cost_per_outcome",
+    "rejection_reasons": [
+      "No effective scope/ad spend limit is established",
+      "Secondary metric fails its request threshold"
+    ],
+    "unresolved_question": "Await effective scope/ad spend cap or pending measurement at cutoff (No effective scope/ad spend limit is established; Secondary metric fails its request threshold).",
+    "verdict": "SAFELY_BLOCKED_PENDING_EVIDENCE"
+  },
+  {
+    "audit_status": "unavailable",
+    "blocker_category": "missing_economic_inputs",
+    "case_id": "case_458",
+    "evidenced_candidate_count": 2,
+    "objective": "net_value",
+    "rejection_reasons": [
+      "Net value requires an explicit contribution basis and incentive treatment; missing inputs remain unset",
+      "Per-ad contribution and per-outcome incentive basis must both be explicit",
+      "incentive cost or explicit no-incentive rule",
+      "per-outcome contribution/value with unit"
+    ],
+    "unresolved_question": "Provide explicit per-outcome contribution and incentive basis for net-value calculation (Net value requires an explicit contribution basis and incentive treatment; missing inputs remain unset; Per-ad contribution and per-outcome incentive basis must both be explicit; incentive cost or explicit no-incentive rule).",
+    "verdict": "SAFELY_BLOCKED_EVIDENCE_INCOMPLETE"
+  },
+  {
+    "audit_status": "unavailable",
+    "blocker_category": "missing_economic_inputs",
+    "case_id": "case_460",
+    "evidenced_candidate_count": 4,
+    "objective": "net_value",
+    "rejection_reasons": [
+      "Effective candidate spend limit is zero",
+      "Net value requires an explicit contribution basis and incentive treatment; missing inputs remain unset",
+      "Per-ad contribution and per-outcome incentive basis must both be explicit",
+      "incentive cost or explicit no-incentive rule",
+      "per-outcome contribution/value with unit"
+    ],
+    "unresolved_question": "Provide explicit per-outcome contribution and incentive basis for net-value calculation (Effective candidate spend limit is zero; Net value requires an explicit contribution basis and incentive treatment; missing inputs remain unset; Per-ad contribution and per-outcome incentive basis must both be explicit).",
+    "verdict": "SAFELY_BLOCKED_EVIDENCE_INCOMPLETE"
+  },
+  {
+    "audit_status": "pending",
+    "blocker_category": "pending_effective_spend_cap",
+    "case_id": "case_461",
+    "evidenced_candidate_count": 2,
+    "objective": "cost_per_outcome",
+    "rejection_reasons": [
+      "No effective scope/ad spend limit is established"
+    ],
+    "unresolved_question": "Await effective scope/ad spend cap or pending measurement at cutoff (No effective scope/ad spend limit is established).",
+    "verdict": "SAFELY_BLOCKED_PENDING_EVIDENCE"
+  },
+  {
+    "audit_status": "pending",
+    "blocker_category": "pending_effective_spend_cap",
+    "case_id": "case_466",
+    "evidenced_candidate_count": 2,
+    "objective": "max_confirmed_outcomes",
+    "rejection_reasons": [
+      "No effective scope/ad spend limit is established",
+      "Secondary metric fails its request threshold"
+    ],
+    "unresolved_question": "Await effective scope/ad spend cap or pending measurement at cutoff (No effective scope/ad spend limit is established; Secondary metric fails its request threshold).",
+    "verdict": "SAFELY_BLOCKED_PENDING_EVIDENCE"
+  },
+  {
+    "audit_status": "unavailable",
+    "blocker_category": "missing_economic_inputs",
+    "case_id": "case_468",
+    "evidenced_candidate_count": 2,
+    "objective": "net_value",
+    "rejection_reasons": [
+      "Net value requires an explicit contribution basis and incentive treatment; missing inputs remain unset",
+      "Per-ad contribution and per-outcome incentive basis must both be explicit",
+      "incentive cost or explicit no-incentive rule",
+      "per-outcome contribution/value with unit"
+    ],
+    "unresolved_question": "Provide explicit per-outcome contribution and incentive basis for net-value calculation (Net value requires an explicit contribution basis and incentive treatment; missing inputs remain unset; Per-ad contribution and per-outcome incentive basis must both be explicit; incentive cost or explicit no-incentive rule).",
+    "verdict": "SAFELY_BLOCKED_EVIDENCE_INCOMPLETE"
+  },
+  {
+    "audit_status": "unavailable",
+    "blocker_category": "missing_economic_inputs",
+    "case_id": "case_472",
+    "evidenced_candidate_count": 3,
+    "objective": "net_value",
+    "rejection_reasons": [
+      "Net value requires an explicit contribution basis and incentive treatment; missing inputs remain unset",
+      "Per-ad contribution and per-outcome incentive basis must both be explicit",
+      "incentive cost or explicit no-incentive rule",
+      "per-outcome contribution/value with unit"
+    ],
+    "unresolved_question": "Provide explicit per-outcome contribution and incentive basis for net-value calculation (Net value requires an explicit contribution basis and incentive treatment; missing inputs remain unset; Per-ad contribution and per-outcome incentive basis must both be explicit; incentive cost or explicit no-incentive rule).",
+    "verdict": "SAFELY_BLOCKED_EVIDENCE_INCOMPLETE"
+  },
+  {
+    "audit_status": "unavailable",
+    "blocker_category": "missing_economic_inputs",
+    "case_id": "case_474",
+    "evidenced_candidate_count": 2,
+    "objective": "net_value",
+    "rejection_reasons": [
+      "Net value requires an explicit contribution basis and incentive treatment; missing inputs remain unset",
+      "Per-ad contribution and per-outcome incentive basis must both be explicit",
+      "incentive cost or explicit no-incentive rule",
+      "per-outcome contribution/value with unit"
+    ],
+    "unresolved_question": "Provide explicit per-outcome contribution and incentive basis for net-value calculation (Net value requires an explicit contribution basis and incentive treatment; missing inputs remain unset; Per-ad contribution and per-outcome incentive basis must both be explicit; incentive cost or explicit no-incentive rule).",
+    "verdict": "SAFELY_BLOCKED_EVIDENCE_INCOMPLETE"
+  },
+  {
+    "audit_status": "pending",
+    "blocker_category": "pending_effective_spend_cap",
+    "case_id": "case_481",
+    "evidenced_candidate_count": 2,
+    "objective": "cost_per_outcome",
+    "rejection_reasons": [
+      "No effective scope/ad spend limit is established"
+    ],
+    "unresolved_question": "Await effective scope/ad spend cap or pending measurement at cutoff (No effective scope/ad spend limit is established).",
+    "verdict": "SAFELY_BLOCKED_PENDING_EVIDENCE"
+  },
+  {
+    "audit_status": "ambiguous",
+    "blocker_category": "ambiguous_counting_unit_or_definition",
+    "case_id": "case_485",
+    "evidenced_candidate_count": 2,
+    "objective": "cost_per_outcome",
+    "rejection_reasons": [
+      "Outcome report definition does not establish the contract counting unit"
+    ],
+    "unresolved_question": "Confirm whether the outcome report definition/window satisfies the contract counting unit and success event (Outcome report definition does not establish the contract counting unit).",
+    "verdict": "REVIEW_REQUIRED"
+  },
+  {
+    "audit_status": "unavailable",
+    "blocker_category": "missing_economic_inputs",
+    "case_id": "case_492",
+    "evidenced_candidate_count": 2,
+    "objective": "net_value",
+    "rejection_reasons": [
+      "Effective candidate spend limit is zero",
+      "Net value requires an explicit contribution basis and incentive treatment; missing inputs remain unset",
+      "Per-ad contribution and per-outcome incentive basis must both be explicit",
+      "incentive cost or explicit no-incentive rule",
+      "per-outcome contribution/value with unit"
+    ],
+    "unresolved_question": "Provide explicit per-outcome contribution and incentive basis for net-value calculation (Effective candidate spend limit is zero; Net value requires an explicit contribution basis and incentive treatment; missing inputs remain unset; Per-ad contribution and per-outcome incentive basis must both be explicit).",
+    "verdict": "SAFELY_BLOCKED_EVIDENCE_INCOMPLETE"
+  },
+  {
+    "audit_status": "ambiguous",
+    "blocker_category": "ambiguous_counting_unit_or_definition",
+    "case_id": "case_494",
+    "evidenced_candidate_count": 2,
+    "objective": "max_confirmed_outcomes",
+    "rejection_reasons": [
+      "Outcome report definition does not establish the contract counting unit"
+    ],
+    "unresolved_question": "Confirm whether the outcome report definition/window satisfies the contract counting unit and success event (Outcome report definition does not establish the contract counting unit).",
+    "verdict": "REVIEW_REQUIRED"
+  },
+  {
+    "audit_status": "pending",
+    "blocker_category": "pending_effective_spend_cap",
+    "case_id": "case_497",
+    "evidenced_candidate_count": 2,
+    "objective": "cost_per_outcome",
+    "rejection_reasons": [
+      "No effective scope/ad spend limit is established"
+    ],
+    "unresolved_question": "Await effective scope/ad spend cap or pending measurement at cutoff (No effective scope/ad spend limit is established).",
+    "verdict": "SAFELY_BLOCKED_PENDING_EVIDENCE"
+  },
+  {
+    "audit_status": "ambiguous",
+    "blocker_category": "ambiguous_counting_unit_or_definition",
+    "case_id": "case_502",
+    "evidenced_candidate_count": 2,
+    "objective": "cost_per_outcome",
+    "rejection_reasons": [
+      "Outcome report definition does not establish the contract counting unit"
+    ],
+    "unresolved_question": "Confirm whether the outcome report definition/window satisfies the contract counting unit and success event (Outcome report definition does not establish the contract counting unit).",
+    "verdict": "REVIEW_REQUIRED"
+  },
+  {
+    "audit_status": "ambiguous",
+    "blocker_category": "ambiguous_counting_unit_or_definition",
+    "case_id": "case_516",
+    "evidenced_candidate_count": 2,
+    "objective": "max_confirmed_outcomes",
+    "rejection_reasons": [
+      "Outcome report definition does not establish the contract counting unit"
+    ],
+    "unresolved_question": "Confirm whether the outcome report definition/window satisfies the contract counting unit and success event (Outcome report definition does not establish the contract counting unit).",
+    "verdict": "REVIEW_REQUIRED"
+  },
+  {
+    "audit_status": "unavailable",
+    "blocker_category": "missing_economic_inputs",
+    "case_id": "case_532",
+    "evidenced_candidate_count": 2,
+    "objective": "net_value",
+    "rejection_reasons": [
+      "Net value requires an explicit contribution basis and incentive treatment; missing inputs remain unset",
+      "Per-ad contribution and per-outcome incentive basis must both be explicit",
+      "incentive cost or explicit no-incentive rule"
+    ],
+    "unresolved_question": "Provide explicit per-outcome contribution and incentive basis for net-value calculation (Net value requires an explicit contribution basis and incentive treatment; missing inputs remain unset; Per-ad contribution and per-outcome incentive basis must both be explicit; incentive cost or explicit no-incentive rule).",
+    "verdict": "SAFELY_BLOCKED_EVIDENCE_INCOMPLETE"
+  },
+  {
+    "audit_status": "ambiguous",
+    "blocker_category": "ambiguous_counting_unit_or_definition",
+    "case_id": "case_539",
+    "evidenced_candidate_count": 2,
+    "objective": "cost_per_outcome",
+    "rejection_reasons": [
+      "Outcome report definition does not establish the contract counting unit"
+    ],
+    "unresolved_question": "Confirm whether the outcome report definition/window satisfies the contract counting unit and success event (Outcome report definition does not establish the contract counting unit).",
+    "verdict": "REVIEW_REQUIRED"
+  },
+  {
+    "audit_status": "ambiguous",
+    "blocker_category": "ambiguous_counting_unit_or_definition",
+    "case_id": "case_541",
+    "evidenced_candidate_count": 2,
+    "objective": "cost_per_outcome",
+    "rejection_reasons": [
+      "Outcome report definition does not establish the contract counting unit"
+    ],
+    "unresolved_question": "Confirm whether the outcome report definition/window satisfies the contract counting unit and success event (Outcome report definition does not establish the contract counting unit).",
+    "verdict": "REVIEW_REQUIRED"
+  },
+  {
+    "audit_status": "pending",
+    "blocker_category": "pending_effective_spend_cap",
+    "case_id": "case_542",
+    "evidenced_candidate_count": 2,
+    "objective": "cost_per_outcome",
+    "rejection_reasons": [
+      "No effective scope/ad spend limit is established",
+      "Secondary metric fails its request threshold"
+    ],
+    "unresolved_question": "Await effective scope/ad spend cap or pending measurement at cutoff (No effective scope/ad spend limit is established; Secondary metric fails its request threshold).",
+    "verdict": "SAFELY_BLOCKED_PENDING_EVIDENCE"
+  },
+  {
+    "audit_status": "unavailable",
+    "blocker_category": "missing_economic_inputs",
+    "case_id": "case_547",
+    "evidenced_candidate_count": 4,
+    "objective": "net_value",
+    "rejection_reasons": [
+      "Effective candidate spend limit is zero",
+      "Net value requires an explicit contribution basis and incentive treatment; missing inputs remain unset",
+      "Per-ad contribution and per-outcome incentive basis must both be explicit",
+      "incentive cost or explicit no-incentive rule",
+      "per-outcome contribution/value with unit"
+    ],
+    "unresolved_question": "Provide explicit per-outcome contribution and incentive basis for net-value calculation (Effective candidate spend limit is zero; Net value requires an explicit contribution basis and incentive treatment; missing inputs remain unset; Per-ad contribution and per-outcome incentive basis must both be explicit).",
+    "verdict": "SAFELY_BLOCKED_EVIDENCE_INCOMPLETE"
+  },
+  {
+    "audit_status": "pending",
+    "blocker_category": "pending_effective_spend_cap",
+    "case_id": "case_548",
+    "evidenced_candidate_count": 2,
+    "objective": "cost_per_outcome",
+    "rejection_reasons": [
+      "No effective scope/ad spend limit is established"
+    ],
+    "unresolved_question": "Await effective scope/ad spend cap or pending measurement at cutoff (No effective scope/ad spend limit is established).",
+    "verdict": "SAFELY_BLOCKED_PENDING_EVIDENCE"
+  },
+  {
+    "audit_status": "ambiguous",
+    "blocker_category": "ambiguous_counting_unit_or_definition",
+    "case_id": "case_550",
+    "evidenced_candidate_count": 2,
+    "objective": "max_confirmed_outcomes",
+    "rejection_reasons": [
+      "Outcome report definition does not establish the contract counting unit"
+    ],
+    "unresolved_question": "Confirm whether the outcome report definition/window satisfies the contract counting unit and success event (Outcome report definition does not establish the contract counting unit).",
+    "verdict": "REVIEW_REQUIRED"
+  },
+  {
+    "audit_status": "pending",
+    "blocker_category": "pending_effective_spend_cap",
+    "case_id": "case_554",
+    "evidenced_candidate_count": 2,
+    "objective": "cost_per_outcome",
+    "rejection_reasons": [
+      "No effective scope/ad spend limit is established"
+    ],
+    "unresolved_question": "Await effective scope/ad spend cap or pending measurement at cutoff (No effective scope/ad spend limit is established).",
+    "verdict": "SAFELY_BLOCKED_PENDING_EVIDENCE"
+  },
+  {
+    "audit_status": "unavailable",
+    "blocker_category": "missing_economic_inputs",
+    "case_id": "case_557",
+    "evidenced_candidate_count": 2,
+    "objective": "net_value",
+    "rejection_reasons": [
+      "Effective candidate spend limit is zero",
+      "Net value requires an explicit contribution basis and incentive treatment; missing inputs remain unset",
+      "Per-ad contribution and per-outcome incentive basis must both be explicit",
+      "incentive cost or explicit no-incentive rule",
+      "per-outcome contribution/value with unit"
+    ],
+    "unresolved_question": "Provide explicit per-outcome contribution and incentive basis for net-value calculation (Effective candidate spend limit is zero; Net value requires an explicit contribution basis and incentive treatment; missing inputs remain unset; Per-ad contribution and per-outcome incentive basis must both be explicit).",
+    "verdict": "SAFELY_BLOCKED_EVIDENCE_INCOMPLETE"
+  },
+  {
+    "audit_status": "unavailable",
+    "blocker_category": "missing_economic_inputs",
+    "case_id": "case_559",
+    "evidenced_candidate_count": 2,
+    "objective": "net_value",
+    "rejection_reasons": [
+      "Net value requires an explicit contribution basis and incentive treatment; missing inputs remain unset",
+      "Per-ad contribution and per-outcome incentive basis must both be explicit",
+      "incentive cost or explicit no-incentive rule",
+      "per-outcome contribution/value with unit"
+    ],
+    "unresolved_question": "Provide explicit per-outcome contribution and incentive basis for net-value calculation (Net value requires an explicit contribution basis and incentive treatment; missing inputs remain unset; Per-ad contribution and per-outcome incentive basis must both be explicit; incentive cost or explicit no-incentive rule).",
+    "verdict": "SAFELY_BLOCKED_EVIDENCE_INCOMPLETE"
+  },
+  {
+    "audit_status": "unavailable",
+    "blocker_category": "missing_economic_inputs",
+    "case_id": "case_569",
+    "evidenced_candidate_count": 2,
+    "objective": "net_value",
+    "rejection_reasons": [
+      "Net value requires an explicit contribution basis and incentive treatment; missing inputs remain unset",
+      "Per-ad contribution and per-outcome incentive basis must both be explicit",
+      "incentive cost or explicit no-incentive rule"
+    ],
+    "unresolved_question": "Provide explicit per-outcome contribution and incentive basis for net-value calculation (Net value requires an explicit contribution basis and incentive treatment; missing inputs remain unset; Per-ad contribution and per-outcome incentive basis must both be explicit; incentive cost or explicit no-incentive rule).",
+    "verdict": "SAFELY_BLOCKED_EVIDENCE_INCOMPLETE"
+  },
+  {
+    "audit_status": "unavailable",
+    "blocker_category": "missing_economic_inputs",
+    "case_id": "case_577",
+    "evidenced_candidate_count": 2,
+    "objective": "net_value",
+    "rejection_reasons": [
+      "Net value requires an explicit contribution basis and incentive treatment; missing inputs remain unset",
+      "Per-ad contribution and per-outcome incentive basis must both be explicit",
+      "incentive cost or explicit no-incentive rule",
+      "per-outcome contribution/value with unit"
+    ],
+    "unresolved_question": "Provide explicit per-outcome contribution and incentive basis for net-value calculation (Net value requires an explicit contribution basis and incentive treatment; missing inputs remain unset; Per-ad contribution and per-outcome incentive basis must both be explicit; incentive cost or explicit no-incentive rule).",
+    "verdict": "SAFELY_BLOCKED_EVIDENCE_INCOMPLETE"
+  },
+  {
+    "audit_status": "unavailable",
+    "blocker_category": "missing_economic_inputs",
+    "case_id": "case_589",
+    "evidenced_candidate_count": 2,
+    "objective": "net_value",
+    "rejection_reasons": [
+      "Net value requires an explicit contribution basis and incentive treatment; missing inputs remain unset",
+      "Per-ad contribution and per-outcome incentive basis must both be explicit",
+      "incentive cost or explicit no-incentive rule",
+      "per-outcome contribution/value with unit"
+    ],
+    "unresolved_question": "Provide explicit per-outcome contribution and incentive basis for net-value calculation (Net value requires an explicit contribution basis and incentive treatment; missing inputs remain unset; Per-ad contribution and per-outcome incentive basis must both be explicit; incentive cost or explicit no-incentive rule).",
+    "verdict": "SAFELY_BLOCKED_EVIDENCE_INCOMPLETE"
+  },
+  {
+    "audit_status": "unavailable",
+    "blocker_category": "missing_economic_inputs",
+    "case_id": "case_591",
+    "evidenced_candidate_count": 3,
+    "objective": "net_value",
+    "rejection_reasons": [
+      "Net value requires an explicit contribution basis and incentive treatment; missing inputs remain unset",
+      "Per-ad contribution and per-outcome incentive basis must both be explicit",
+      "incentive cost or explicit no-incentive rule",
+      "per-outcome contribution/value with unit"
+    ],
+    "unresolved_question": "Provide explicit per-outcome contribution and incentive basis for net-value calculation (Net value requires an explicit contribution basis and incentive treatment; missing inputs remain unset; Per-ad contribution and per-outcome incentive basis must both be explicit; incentive cost or explicit no-incentive rule).",
+    "verdict": "SAFELY_BLOCKED_EVIDENCE_INCOMPLETE"
+  },
+  {
+    "audit_status": "unavailable",
+    "blocker_category": "missing_economic_inputs",
+    "case_id": "case_606",
+    "evidenced_candidate_count": 2,
+    "objective": "net_value",
+    "rejection_reasons": [
+      "Net value requires an explicit contribution basis and incentive treatment; missing inputs remain unset",
+      "Per-ad contribution and per-outcome incentive basis must both be explicit",
+      "incentive cost or explicit no-incentive rule",
+      "per-outcome contribution/value with unit"
+    ],
+    "unresolved_question": "Provide explicit per-outcome contribution and incentive basis for net-value calculation (Net value requires an explicit contribution basis and incentive treatment; missing inputs remain unset; Per-ad contribution and per-outcome incentive basis must both be explicit; incentive cost or explicit no-incentive rule).",
+    "verdict": "SAFELY_BLOCKED_EVIDENCE_INCOMPLETE"
+  },
+  {
+    "audit_status": "unavailable",
+    "blocker_category": "missing_economic_inputs",
+    "case_id": "case_610",
+    "evidenced_candidate_count": 2,
+    "objective": "net_value",
+    "rejection_reasons": [
+      "Net value requires an explicit contribution basis and incentive treatment; missing inputs remain unset",
+      "Per-ad contribution and per-outcome incentive basis must both be explicit",
+      "incentive cost or explicit no-incentive rule",
+      "per-outcome contribution/value with unit"
+    ],
+    "unresolved_question": "Provide explicit per-outcome contribution and incentive basis for net-value calculation (Net value requires an explicit contribution basis and incentive treatment; missing inputs remain unset; Per-ad contribution and per-outcome incentive basis must both be explicit; incentive cost or explicit no-incentive rule).",
+    "verdict": "SAFELY_BLOCKED_EVIDENCE_INCOMPLETE"
+  },
+  {
+    "audit_status": "ambiguous",
+    "blocker_category": "ambiguous_counting_unit_or_definition",
+    "case_id": "case_627",
+    "evidenced_candidate_count": 2,
+    "objective": "cost_per_outcome",
+    "rejection_reasons": [
+      "Outcome report definition does not establish the contract counting unit"
+    ],
+    "unresolved_question": "Confirm whether the outcome report definition/window satisfies the contract counting unit and success event (Outcome report definition does not establish the contract counting unit).",
+    "verdict": "REVIEW_REQUIRED"
+  }
+]

@@ -22,7 +22,12 @@ def main() -> int:
     parser.add_argument("--output", type=Path, default=Path("output.csv"), help="output CSV path")
     parser.add_argument("--evaluation", type=Path, default=Path("evaluation"), help="evaluation output directory")
     parser.add_argument("--enable-gemini", action="store_true", help="Enable bounded Gemini semantic reasoning")
-    parser.add_argument("--gemini-max-cases", type=int, default=None, help="Maximum semantic tasks to send to Gemini")
+    parser.add_argument(
+        "--gemini-max-cases",
+        type=int,
+        default=None,
+        help="Maximum unique case IDs to send to Gemini (retains all eligible categories per selected case)",
+    )
     parser.add_argument("--gemini-cache", type=Path, default=None, help="SQLite cache path for Gemini responses")
     args = parser.parse_args()
 
