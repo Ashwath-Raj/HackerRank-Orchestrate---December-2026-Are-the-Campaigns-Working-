@@ -87,7 +87,22 @@ def main():
   for path in str(ad['media_path'] or '').splitlines():
    if path.strip(): assets[path.strip()].append(ad)
  meta={x['media_path']:x for x in json.loads((a.out/'creative_media_review/video_metadata.json').read_text())} if (a.out/'creative_media_review/video_metadata.json').exists() else {}
- samplefile=a.out/'creative_media_review/video_segment_samples/samples.json'; samples=json.loads(samplefile.read_text()) if samplefile.exists() else []
+ samplefile=a.out/'creative_media_review/video_segment_samples/samples.json'
+ if samplefile.exists():
+  samples=json.loads(samplefile.read_text())
+ else:
+  deliv_map={str(x['delivery_id']):x for x in d.tables['delivery_report']}
+  seen_segs={}
+  for sm in d.evidence.video_segment_metrics:
+   del_row=deliv_map.get(sm.delivery_id)
+   ad_id=str(del_row['ad_id']) if del_row else None
+   ad_row=ads.get(ad_id) if ad_id else None
+   for mp in ([p.strip() for p in str(ad_row['media_path'] or '').splitlines() if p.strip()] if ad_row else []):
+    seen_segs[(mp,sm.segment_start_ms,sm.segment_end_ms)]=(sm.delivery_id,ad_id)
+  samples=[]
+  for idx,((mp,start_ms,end_ms),(del_id,ad_id)) in enumerate(sorted(seen_segs.items()),1):
+   sid=f"seg-{idx:03d}"
+   samples.append(dict(sample_id=sid,media_path=mp,delivery_id=del_id,ad_id=ad_id,segment_start_ms=start_ms,segment_end_ms=end_ms,sample_target_ms=(start_ms+end_ms)//2,sample_image=f"{sid}/{sid}.jpg"))
  observations=[]; inventory=[]; root=a.dataset.resolve()
  for rel, rows in sorted(assets.items()):
   file=root/rel; ext=file.suffix.lower(); ad=rows[0]; camp=str(ad['campaign_id']); name=rel.split('/')[1] if '/' in rel else ''
