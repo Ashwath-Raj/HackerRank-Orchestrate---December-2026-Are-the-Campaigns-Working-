@@ -16,6 +16,7 @@ from campaign_ledger.submission import (
     evaluate_cases,
     validate_csv_file,
     validate_rows,
+    write_evaluation_reports,
     write_output_csv,
 )
 
@@ -100,99 +101,8 @@ def main() -> int:
             raise SystemExit("REJECTED: written CSV schema/row count mismatch")
 
     case_evals, summary = evaluate_cases(rows, data, candidates, decisions, fresh)
-    review_queue = summary.pop("manual_review_queue", [])
-    a.evaluation.mkdir(parents=True, exist_ok=True)
-    with (a.evaluation / "evaluation.jsonl").open("w", encoding="utf-8") as f:
-        for entry in case_evals:
-            f.write(json.dumps(entry, ensure_ascii=False, sort_keys=True) + "\n")
-    (a.evaluation / "evaluation_summary.json").write_text(
-        json.dumps(summary, ensure_ascii=False, indent=2, sort_keys=True) + "\n",
-        encoding="utf-8",
-    )
-    (a.evaluation / "manual_review_queue.json").write_text(
-        json.dumps(review_queue, ensure_ascii=False, indent=2, sort_keys=True) + "\n",
-        encoding="utf-8",
-    )
-    queue_lines = [
-        "# Manual Review Queue",
-        "",
-        f"- Total cases in queue: {len(review_queue)}",
-        f"- Blocker category counts: {summary['blocker_category_counts']}",
-        "",
-        "| Case | Verdict | Blocker Category | Audit | Evidenced Candidates | Unresolved Question |",
-        "|---|---|---|---|---:|---|",
-        *[
-            f"| {q['case_id']} | {q['verdict']} | {q['blocker_category']} | {q['audit_status']} | {q['evidenced_candidate_count']} | {q['unresolved_question']} |"
-            for q in review_queue
-        ],
-        "",
-    ]
-    (a.evaluation / "manual_review_queue.md").write_text("\n".join(queue_lines), encoding="utf-8")
-
+    summary = write_evaluation_reports(a.evaluation, case_evals, summary)
     verdicts = summary["verdict_counts"]
-    lines = []
-    for ev in case_evals:
-        dims = ev["dimensions"]
-        lines.append(
-            f"| {ev['case_id']} | {ev['decision_status']} | {ev['allocations_count']} | "
-            f"{ev['allocated_budget_usd']} | {ev['unallocated_budget_usd']} | {ev['audit_status']} | "
-            f"{'PASS' if dims['output_compliance']['passed'] else 'FAIL'} | "
-            f"{'PASS' if dims['budget_conservation']['passed'] else 'FAIL'} | "
-            f"{'PASS' if dims['evidence_completeness']['provenance_complete'] else 'FAIL'} | "
-            f"{ev['verdict']} |"
-        )
-
-    report = [
-        "# Evaluation",
-        "",
-        f"- Cases evaluated: {summary['total_cases']}",
-        f"- Funded cases (`VALIDATED_FUNDED`): {verdicts.get('VALIDATED_FUNDED', 0)}",
-        f"- Verified no-feasible (`VERIFIED_NO_FEASIBLE`): {verdicts.get('VERIFIED_NO_FEASIBLE', 0)}",
-        f"- Safely blocked, pending evidence (`SAFELY_BLOCKED_PENDING_EVIDENCE`): {verdicts.get('SAFELY_BLOCKED_PENDING_EVIDENCE', 0)}",
-        f"- Safely blocked, incomplete evidence (`SAFELY_BLOCKED_EVIDENCE_INCOMPLETE`): {verdicts.get('SAFELY_BLOCKED_EVIDENCE_INCOMPLETE', 0)}",
-        f"- Review required, ambiguous/semantic (`REVIEW_REQUIRED`): {verdicts.get('REVIEW_REQUIRED', 0)}",
-        f"- Invalid (`INVALID`): {verdicts.get('INVALID', 0)}",
-        f"- Verdict counts: {verdicts}",
-        f"- Blocker category counts: {summary['blocker_category_counts']}",
-        f"- Independent audit status counts: {summary['audit_status_counts']}",
-        f"- Decision status counts: {summary['decision_status_counts']}",
-        "",
-        "## What this evaluation proves and does not prove",
-        "",
-        "- **Proves**: Schema/JSON compliance across all 500 cases, exact budget conservation, allocation safety against cutoff-resolved evidence and hard constraints, and complete provenance for all emitted metrics.",
-        "- **Does not prove**: That `SAFELY_BLOCKED_EVIDENCE_INCOMPLETE`, `SAFELY_BLOCKED_PENDING_EVIDENCE`, or `REVIEW_REQUIRED` cases lack a viable campaign—only that current cutoff-valid evidence is missing, pending, or semantically ambiguous so withholding spend is the safe decision.",
-        "",
-        "## Candidate status distribution",
-        "",
-        f"- Candidate statuses: {summary['candidate_status_counts']}",
-        f"- Top rejection reasons: {summary['top_rejection_reasons']}",
-        "",
-        "## Cases requiring manual review",
-        "",
-        f"- Count: {len(summary['manual_review_cases'])}",
-        f"- Case IDs: {', '.join(summary['manual_review_cases']) if summary['manual_review_cases'] else 'none'}",
-        "",
-        "## Per-case evaluation",
-        "",
-        "| Case | Decision | Allocations | Allocated USD | Unallocated USD | Independent audit | Output compliance | Budget conservation | Evidence provenance | Verdict |",
-        "|---|---|---:|---:|---:|---|---|---|---|---|",
-        *lines,
-        "",
-    ]
-    (a.evaluation / "evaluation.md").write_text("\n".join(report), encoding="utf-8")
-
-    usage = [
-        "# Model usage report",
-        "",
-        "- Provider calls: 0",
-        "- Prompt tokens: 0",
-        "- Completion tokens: 0",
-        "- Total tokens: 0",
-        "- Cost: USD 0",
-        "- Basis: this deterministic execution invoked no external model provider. These are measured zeroes for this run.",
-        "",
-    ]
-    (a.evaluation / "usage_report.md").write_text("\n".join(usage), encoding="utf-8")
 
     print(
         f"output={a.output} rows={len(written)} columns={len(COLUMNS)} "

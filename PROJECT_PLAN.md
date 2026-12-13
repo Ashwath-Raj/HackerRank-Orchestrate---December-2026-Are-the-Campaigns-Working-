@@ -143,3 +143,4 @@ Current milestone: Task 05.2 unallocated-decision recovery and audit coverage co
   - Multi-dimensional evaluation (`evaluate_cases`) distinguishing `VALIDATED_FUNDED` (398), `VERIFIED_NO_FEASIBLE` (2), `SAFELY_BLOCKED_PENDING_EVIDENCE` (14), `SAFELY_BLOCKED_EVIDENCE_INCOMPLETE` (42), `REVIEW_REQUIRED` (44), and `INVALID` (0), plus a dedicated manual review queue (`evaluation/manual_review_queue.json`, `evaluation/manual_review_queue.md`).
   - Strict CSV/JSON validator (`validate_rows`, `validate_csv_file`) verifying 500 rows, UTF-8/LF, exact schema, and budget conservation.
 - Regression suite: `code/tests/test_submission.py` added; full suite 113 tests pass.
+- Stage 7/8 Final Integration complete: unified `code/main.py` and standalone `code/evaluation/main.py` implemented, tested (117/117 passing), and verified byte-for-byte identical across `PYTHONHASHSEED=1` and `PYTHONHASHSEED=77`.

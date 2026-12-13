@@ -9,34 +9,41 @@ Deterministic, cutoff-aware campaign allocation agent, independent auditor, and 
 
 ## Reproducing `output.csv` and Evaluation Reports
 
-From the repository root (or from an extracted `code/` directory, passing `--dataset <path-to-dataset>`):
+From the repository root, run one canonical command:
 
 ```bash
-PYTHONPATH=code python3 code/creative_main.py --dataset dataset --out internal-artifacts
-PYTHONPATH=code python3 code/safety_review_main.py --dataset dataset --out internal-artifacts
-PYTHONPATH=code python3 code/submission_main.py --dataset dataset --artifacts internal-artifacts --output output.csv --evaluation evaluation
+python3 code/main.py --dataset dataset --artifacts internal-artifacts --output output.csv --evaluation evaluation
 ```
 
-When running directly inside the extracted `code.zip` root (where `submission_main.py` is in the current directory):
+When running directly inside the extracted `code.zip` root (where `main.py` is in the current directory):
 
 ```bash
-python3 creative_main.py --dataset /path/to/dataset --out internal-artifacts
-python3 safety_review_main.py --dataset /path/to/dataset --out internal-artifacts
-python3 submission_main.py --dataset /path/to/dataset --artifacts internal-artifacts --output output.csv --evaluation evaluation
+python3 main.py --dataset /path/to/dataset --artifacts internal-artifacts --output output.csv --evaluation evaluation
 ```
 
-## How Comparisons and Creative Evidence Are Used
+### Pipeline Execution Order
 
-- **Completed A/B comparisons (`experiment_integrity.jsonl`)**: Temporal cutoffs (`as_of`) are applied to every delivery and report. Repeated deliveries are never pooled without proof of cohort disjointness. Descriptive or unresolved comparisons are reported in `comparisons_json` with explicit limitations and never as causal proof.
-- **Proposed tests (`experiment_proposals.jsonl`)**: Future test proposals are emitted with `status: "proposed"`, `comparison_id: null`, explicit `decision_rule`, and documented `estimated_cost_usd`, `available_for_test_usd`, `fits_budget`, and `fits_deadline` when supported by source data. Test costs are never deducted from rollout allocations.
-- **Creative recommendations (`creative_recommendations.jsonl`)**: Grounded in inspected media (`media/`) and video segment timestamps (`video_segment_metrics.sqlite`), never overriding allocation constraints.
+1. `creative_main.py`: Builds creative inventory, observations, coverage, recommendations, A/B integrity, and future test proposals into `--artifacts`.
+2. `safety_review_main.py`: Re-runs independent safety audit across all 500 cases and fails closed if any funded decision lacks passing cutoff-resolved evidence.
+3. `blocker_analysis_main.py`: Reconciles all 102 unallocated decisions and verifies zero optimizer misses.
+4. `submission_main.py`: Generates and validates the 500-row `output.csv` against `dataset/output_json.md`.
+5. `evaluation/main.py`: Independently parses and validates the written `output.csv` and writes all evaluation and usage reports.
 
-## How the Evaluator Reviews Decisions
+You can also run the standalone CSV evaluator against an existing CSV:
 
-1. **Independent Safety Audit (`audit_decision`)**: Recomputes budget conservation, eligibility, cutoff-resolved primary/secondary metrics, signed contribution/incentive economics, effective ad/scope caps, capacity limits, and hard constraints from source data.
-2. **Multi-Dimensional Evaluation (`evaluate_cases`)**: Evaluates each of the 500 cases across output compliance, budget conservation, allocation safety, evidence completeness/provenance, and decision validity, assigning explicit verdicts (`VALIDATED_FUNDED`, `VERIFIED_NO_FEASIBLE`, `SAFELY_BLOCKED_PENDING_EVIDENCE`, `SAFELY_BLOCKED_EVIDENCE_INCOMPLETE`, `REVIEW_REQUIRED`, `INVALID`) and generating `evaluation/manual_review_queue.md`.
+```bash
+python3 code/evaluation/main.py --dataset dataset --artifacts internal-artifacts --csv output.csv --evaluation evaluation
+```
+
+## Decision Classifications
+
+- `VALIDATED_FUNDED` (398): Funded allocation passing all constraints and independent audit.
+- `VERIFIED_NO_FEASIBLE` (2): All eligible evidenced candidates evaluated and failed mandatory constraints/economics (`audit=pass`).
+- `SAFELY_BLOCKED_PENDING_EVIDENCE` (14): Withheld pending effective scope/ad spend cap at cutoff (`audit=pending`).
+- `REVIEW_REQUIRED` (44): Counting-unit or report-definition ambiguity requiring human semantic review (`audit=ambiguous`).
+- `SAFELY_BLOCKED_EVIDENCE_INCOMPLETE` (42): Missing explicit per-outcome contribution/incentive economics (`audit=unavailable`).
 
 ## Model Costs and Nondeterminism
 
-- The entire 500-case pipeline is **100% deterministic** and uses exact `Decimal` arithmetic.
+- The entire 500-case pipeline is **100% deterministic** (verified byte-for-byte identical across `PYTHONHASHSEED=1` and `PYTHONHASHSEED=77`) and uses exact `Decimal` arithmetic.
 - **Model calls / tokens / cost**: 0 provider calls, 0 prompt tokens, 0 completion tokens, USD 0 (`evaluation/usage_report.md`).

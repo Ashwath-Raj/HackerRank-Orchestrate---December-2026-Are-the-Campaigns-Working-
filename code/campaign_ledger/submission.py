@@ -525,16 +525,18 @@ def validate_rows(rows: list[dict[str, Any]], data: Any, candidates: Any, decisi
     return errors
 
 
-def validate_csv_file(csv_path: Path, data: Any, candidates: Any, decisions: Any) -> list[str]:
-    """Validate the serialized CSV file on disk (encoding, header, row count, JSON parsing, and schema)."""
+def parse_csv_rows(csv_path: Path) -> list[dict[str, Any]]:
+    """Parse an existing output.csv into typed row dicts; raises ValueError on format/header errors."""
+    if not csv_path.exists():
+        raise ValueError(f"{csv_path}: file not found")
     raw = csv_path.read_bytes()
     if b"\r\n" in raw:
-        return [f"{csv_path}: CRLF line endings detected; LF required"]
-    text = raw.decode("utf-8")
+        raise ValueError(f"{csv_path}: CRLF line endings detected; LF required")
+    raw.decode("utf-8")
     with csv_path.open(encoding="utf-8", newline="") as f:
         reader = csv.DictReader(f)
         if tuple(reader.fieldnames or ()) != COLUMNS:
-            return [f"{csv_path}: header mismatch {reader.fieldnames} != {COLUMNS}"]
+            raise ValueError(f"{csv_path}: header mismatch {reader.fieldnames} != {COLUMNS}")
         parsed_rows: list[dict[str, Any]] = []
         for idx, raw_row in enumerate(reader, 1):
             parsed = dict(raw_row)
@@ -542,14 +544,129 @@ def validate_csv_file(csv_path: Path, data: Any, candidates: Any, decisions: Any
                 try:
                     parsed[col] = json.loads(raw_row[col])
                 except Exception as exc:
-                    return [f"{csv_path}: row {idx} ({raw_row.get('case_id')}): invalid JSON in {col}: {exc}"]
+                    raise ValueError(
+                        f"{csv_path}: row {idx} ({raw_row.get('case_id')}): invalid JSON in {col}: {exc}"
+                    ) from exc
             try:
-                val = json.loads(raw_row["unallocated_budget_usd"])
-                parsed["unallocated_budget_usd"] = val
+                parsed["unallocated_budget_usd"] = json.loads(raw_row["unallocated_budget_usd"])
             except Exception as exc:
-                return [f"{csv_path}: row {idx} ({raw_row.get('case_id')}): invalid unallocated_budget_usd: {exc}"]
+                raise ValueError(
+                    f"{csv_path}: row {idx} ({raw_row.get('case_id')}): invalid unallocated_budget_usd: {exc}"
+                ) from exc
             parsed_rows.append(parsed)
+    return parsed_rows
+
+
+def validate_csv_file(csv_path: Path, data: Any, candidates: Any, decisions: Any) -> list[str]:
+    """Validate the serialized CSV file on disk (encoding, header, row count, JSON parsing, and schema)."""
+    try:
+        parsed_rows = parse_csv_rows(csv_path)
+    except ValueError as exc:
+        return [str(exc)]
     return validate_rows(parsed_rows, data, candidates, decisions)
+
+
+def write_evaluation_reports(
+    evaluation_dir: Path,
+    case_evals: list[dict[str, Any]],
+    summary: dict[str, Any],
+) -> dict[str, Any]:
+    """Write machine-readable and human-readable evaluation and usage reports."""
+    summary_out = dict(summary)
+    review_queue = summary_out.pop("manual_review_queue", [])
+    evaluation_dir.mkdir(parents=True, exist_ok=True)
+    with (evaluation_dir / "evaluation.jsonl").open("w", encoding="utf-8") as f:
+        for entry in case_evals:
+            f.write(json.dumps(entry, ensure_ascii=False, sort_keys=True) + "\n")
+    (evaluation_dir / "evaluation_summary.json").write_text(
+        json.dumps(summary_out, ensure_ascii=False, indent=2, sort_keys=True) + "\n",
+        encoding="utf-8",
+    )
+    (evaluation_dir / "manual_review_queue.json").write_text(
+        json.dumps(review_queue, ensure_ascii=False, indent=2, sort_keys=True) + "\n",
+        encoding="utf-8",
+    )
+    queue_lines = [
+        "# Manual Review Queue",
+        "",
+        f"- Total cases in queue: {len(review_queue)}",
+        f"- Blocker category counts: {summary_out['blocker_category_counts']}",
+        "",
+        "| Case | Verdict | Blocker Category | Audit | Evidenced Candidates | Unresolved Question |",
+        "|---|---|---|---|---:|---|",
+        *[
+            f"| {q['case_id']} | {q['verdict']} | {q['blocker_category']} | {q['audit_status']} | {q['evidenced_candidate_count']} | {q['unresolved_question']} |"
+            for q in review_queue
+        ],
+        "",
+    ]
+    (evaluation_dir / "manual_review_queue.md").write_text("\n".join(queue_lines), encoding="utf-8")
+
+    verdicts = summary_out["verdict_counts"]
+    lines = []
+    for ev in case_evals:
+        dims = ev["dimensions"]
+        lines.append(
+            f"| {ev['case_id']} | {ev['decision_status']} | {ev['allocations_count']} | "
+            f"{ev['allocated_budget_usd']} | {ev['unallocated_budget_usd']} | {ev['audit_status']} | "
+            f"{'PASS' if dims['output_compliance']['passed'] else 'FAIL'} | "
+            f"{'PASS' if dims['budget_conservation']['passed'] else 'FAIL'} | "
+            f"{'PASS' if dims['evidence_completeness']['provenance_complete'] else 'FAIL'} | "
+            f"{ev['verdict']} |"
+        )
+
+    report = [
+        "# Evaluation",
+        "",
+        f"- Cases evaluated: {summary_out['total_cases']}",
+        f"- Funded cases (`VALIDATED_FUNDED`): {verdicts.get('VALIDATED_FUNDED', 0)}",
+        f"- Verified no-feasible (`VERIFIED_NO_FEASIBLE`): {verdicts.get('VERIFIED_NO_FEASIBLE', 0)}",
+        f"- Safely blocked, pending evidence (`SAFELY_BLOCKED_PENDING_EVIDENCE`): {verdicts.get('SAFELY_BLOCKED_PENDING_EVIDENCE', 0)}",
+        f"- Safely blocked, incomplete evidence (`SAFELY_BLOCKED_EVIDENCE_INCOMPLETE`): {verdicts.get('SAFELY_BLOCKED_EVIDENCE_INCOMPLETE', 0)}",
+        f"- Review required, ambiguous/semantic (`REVIEW_REQUIRED`): {verdicts.get('REVIEW_REQUIRED', 0)}",
+        f"- Invalid (`INVALID`): {verdicts.get('INVALID', 0)}",
+        f"- Verdict counts: {verdicts}",
+        f"- Blocker category counts: {summary_out['blocker_category_counts']}",
+        f"- Independent audit status counts: {summary_out['audit_status_counts']}",
+        f"- Decision status counts: {summary_out['decision_status_counts']}",
+        "",
+        "## What this evaluation proves and does not prove",
+        "",
+        "- **Proves**: Schema/JSON compliance across all 500 cases, exact budget conservation, allocation safety against cutoff-resolved evidence and hard constraints, and complete provenance for all emitted metrics.",
+        "- **Does not prove**: That `SAFELY_BLOCKED_EVIDENCE_INCOMPLETE`, `SAFELY_BLOCKED_PENDING_EVIDENCE`, or `REVIEW_REQUIRED` cases lack a viable campaign—only that current cutoff-valid evidence is missing, pending, or semantically ambiguous so withholding spend is the safe decision.",
+        "",
+        "## Candidate status distribution",
+        "",
+        f"- Candidate statuses: {summary_out['candidate_status_counts']}",
+        f"- Top rejection reasons: {summary_out['top_rejection_reasons']}",
+        "",
+        "## Cases requiring manual review",
+        "",
+        f"- Count: {len(summary_out['manual_review_cases'])}",
+        f"- Case IDs: {', '.join(summary_out['manual_review_cases']) if summary_out['manual_review_cases'] else 'none'}",
+        "",
+        "## Per-case evaluation",
+        "",
+        "| Case | Decision | Allocations | Allocated USD | Unallocated USD | Independent audit | Output compliance | Budget conservation | Evidence provenance | Verdict |",
+        "|---|---|---:|---:|---:|---|---|---|---|---|",
+        *lines,
+        "",
+    ]
+    (evaluation_dir / "evaluation.md").write_text("\n".join(report), encoding="utf-8")
+
+    usage = [
+        "# Model usage report",
+        "",
+        "- Provider calls: 0",
+        "- Prompt tokens: 0",
+        "- Completion tokens: 0",
+        "- Total tokens: 0",
+        "- Cost: USD 0",
+        "- Basis: this deterministic execution invoked no external model provider. These are measured zeroes for this run.",
+        "",
+    ]
+    (evaluation_dir / "usage_report.md").write_text("\n".join(usage), encoding="utf-8")
+    return summary_out
 
 
 def write_output_csv(rows: list[dict[str, Any]], path: Path) -> None:

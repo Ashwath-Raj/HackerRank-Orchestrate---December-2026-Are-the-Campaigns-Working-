@@ -1,7 +1,10 @@
 """Regression tests for submission serialization, evidence provenance, and evaluation."""
 from __future__ import annotations
 
+import csv
 import json
+import subprocess
+import sys
 import tempfile
 import unittest
 from datetime import date
@@ -361,6 +364,142 @@ class SubmissionTests(unittest.TestCase):
         self.assertEqual(proposed["estimated_cost_usd"], 40)
         self.assertTrue(proposed["fits_budget"])
         self.assertTrue(proposed["fits_deadline"])
+
+
+class PipelineEntryPointTests(unittest.TestCase):
+    CODE_ROOT = Path(__file__).resolve().parent.parent
+    REPO_ROOT = CODE_ROOT.parent
+
+    def test_main_help_exits_zero(self):
+        proc = subprocess.run(
+            [sys.executable, str(self.CODE_ROOT / "main.py"), "--help"],
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+        self.assertEqual(proc.returncode, 0, proc.stderr)
+        self.assertIn("--dataset", proc.stdout)
+        self.assertIn("--evaluation", proc.stdout)
+
+    def test_main_propagates_nonzero_exit_on_missing_dataset(self):
+        with tempfile.TemporaryDirectory() as td:
+            td_path = Path(td)
+            proc = subprocess.run(
+                [
+                    sys.executable,
+                    str(self.CODE_ROOT / "main.py"),
+                    "--dataset",
+                    str(td_path / "does_not_exist"),
+                    "--artifacts",
+                    str(td_path / "artifacts"),
+                    "--output",
+                    str(td_path / "output.csv"),
+                    "--evaluation",
+                    str(td_path / "eval"),
+                ],
+                capture_output=True,
+                text=True,
+                check=False,
+            )
+            self.assertNotEqual(proc.returncode, 0)
+
+    def test_standalone_evaluation_rejects_malformed_csv(self):
+        dataset_dir = self.REPO_ROOT / "dataset"
+        if not dataset_dir.exists():
+            self.skipTest("dataset directory not present alongside extracted code")
+        with tempfile.TemporaryDirectory() as td:
+            td_path = Path(td)
+            bad_csv = td_path / "bad.csv"
+            bad_csv.write_text("case_id,wrong_col\ncase_1,1\n", encoding="utf-8")
+            proc = subprocess.run(
+                [
+                    sys.executable,
+                    str(self.CODE_ROOT / "evaluation" / "main.py"),
+                    "--dataset",
+                    str(dataset_dir),
+                    "--csv",
+                    str(bad_csv),
+                    "--evaluation",
+                    str(td_path / "eval"),
+                ],
+                capture_output=True,
+                text=True,
+                check=False,
+            )
+            self.assertNotEqual(proc.returncode, 0)
+
+    def test_unified_main_and_standalone_evaluation_with_temp_dirs(self):
+        dataset_dir = self.REPO_ROOT / "dataset"
+        if not dataset_dir.exists():
+            self.skipTest("dataset directory not present alongside extracted code")
+        dataset_snapshot = {
+            p.name: p.stat().st_mtime_ns for p in sorted(dataset_dir.iterdir()) if p.is_file()
+        }
+        with tempfile.TemporaryDirectory() as td:
+            td_path = Path(td)
+            artifacts_dir = td_path / "artifacts"
+            out_csv = td_path / "output.csv"
+            eval_dir = td_path / "evaluation"
+            proc = subprocess.run(
+                [
+                    sys.executable,
+                    str(self.CODE_ROOT / "main.py"),
+                    "--dataset",
+                    str(dataset_dir),
+                    "--artifacts",
+                    str(artifacts_dir),
+                    "--output",
+                    str(out_csv),
+                    "--evaluation",
+                    str(eval_dir),
+                ],
+                capture_output=True,
+                text=True,
+                check=False,
+            )
+            self.assertEqual(proc.returncode, 0, proc.stderr)
+            self.assertTrue(out_csv.exists())
+            with out_csv.open(encoding="utf-8", newline="") as f:
+                rows = list(csv.DictReader(f))
+            self.assertEqual(len(rows), 500)
+            for fname in (
+                "evaluation.md",
+                "usage_report.md",
+                "evaluation.jsonl",
+                "evaluation_summary.json",
+                "manual_review_queue.md",
+                "manual_review_queue.json",
+            ):
+                self.assertTrue((eval_dir / fname).exists(), f"missing {fname}")
+
+            # Re-run standalone evaluation directly against the generated CSV.
+            eval_only_dir = td_path / "eval_standalone"
+            eval_proc = subprocess.run(
+                [
+                    sys.executable,
+                    str(self.CODE_ROOT / "evaluation" / "main.py"),
+                    "--dataset",
+                    str(dataset_dir),
+                    "--artifacts",
+                    str(artifacts_dir),
+                    "--csv",
+                    str(out_csv),
+                    "--evaluation",
+                    str(eval_only_dir),
+                ],
+                capture_output=True,
+                text=True,
+                check=False,
+            )
+            self.assertEqual(eval_proc.returncode, 0, eval_proc.stderr)
+            summary = json.loads((eval_only_dir / "evaluation_summary.json").read_text(encoding="utf-8"))
+            self.assertEqual(summary["total_cases"], 500)
+            self.assertEqual(summary["verdict_counts"].get("INVALID", 0), 0)
+
+        after_snapshot = {
+            p.name: p.stat().st_mtime_ns for p in sorted(dataset_dir.iterdir()) if p.is_file()
+        }
+        self.assertEqual(dataset_snapshot, after_snapshot)
 
 
 if __name__ == "__main__":

@@ -126,3 +126,10 @@ Updated: 2026-12-12T17:11:02Z
   - `evaluation/evaluation.jsonl`, `evaluation/evaluation_summary.json`, `evaluation/evaluation.md`, `evaluation/manual_review_queue.json`, `evaluation/manual_review_queue.md`, `evaluation/usage_report.md` (0 provider calls, 0 tokens, USD 0).
 - Validation: `python3 -m compileall -q code`, `PYTHONPATH=code python3 -m unittest discover -s code/tests -v` (113 tests passed, 0 failed, 0 skipped), `git diff --check`, `safety_review_main.py`, and `submission_main.py` all exited 0.
 - Next task: Phase 2 / Submission Packaging (`code.zip`, `chat_transcript.zip`, `agent-trace.zip`) and final user review before any upload.
+
+### Stage 7/8 Final Integration Update
+- Updated: 2026-12-13T12:02:00+05:30
+- Unified `code/main.py` orchestrates `creative_main.py` -> `safety_review_main.py` -> `blocker_analysis_main.py` -> `submission_main.py` -> `evaluation/main.py` with nonzero exit-code propagation.
+- Implemented standalone `code/evaluation/main.py` reusing `parse_csv_rows`, `validate_rows`, `evaluate_cases`, and `write_evaluation_reports` from `campaign_ledger/submission.py`.
+- Updated `code/README.md` with the single canonical reproduction command (`python3 code/main.py --dataset dataset --artifacts internal-artifacts --output output.csv --evaluation evaluation`) and explicit distinction of all 5 decision verdicts.
+- Verification: `compileall` (0), `unittest` (117/117 passed), `git diff --check` (0), `PYTHONHASHSEED=1` vs `77` (`CSV_IDENTICAL=true`, `EVAL_IDENTICAL=true`).
